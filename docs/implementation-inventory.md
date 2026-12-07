@@ -121,14 +121,14 @@ Example: `content/houses/sample-building/_index.md` with `unit-a.md` and `unit-b
 
 Examples:
 - reference implementation content: `content/apartments/sample-building/units-3-6.md`, representing several similar apartments.
-- Apartment Reference Site: pages grouped by apartment type, such as all 1-bedroom units or all 2-bedroom units.
+- Apartment Reference Site: pages grouped by apartment type, such as all 1-bedroom units or all 2-bedroom units. The existing `units` front matter value is an array of physical unit numbers (for example, `1`, `2`, `4`, `5`, `7`, `8`, `10`, `11`, and `13`), not merely a count or a continuous range.
 
 - One page can describe multiple physical units that share the characteristics important to prospective tenants.
 - The grouping may be based on a unit-number range (such as units 3–6) or a reusable unit type (such as 1-bedroom apartments).
 - This is an intentional content and marketing pattern, not merely a shortcut or an incomplete set of individual unit pages.
 - A grouped page must not imply that several physical units are one unusually large unit.
 - Separate pages are useful when units differ materially in features, floor plan, photos, rental terms, availability, or tenant-selection requirements. There is no requirement to create an individual page for every physical unit when the units are equivalent.
-- The schema should support grouped offerings without requiring a separate content record for every physical unit. The exact optional metadata for describing group size or type remains to be specified.
+- The schema should support grouped offerings without requiring a separate content record for every physical unit. Apartment Reference Site provides an existing example of a `units` array identifying the physical unit numbers represented by the grouped offering; unit numbers can be non-consecutive. Other optional group metadata, such as a display type or availability count, should be evaluated separately rather than inferred from this field.
 
 ### E. Standalone listing represented by a flat content file
 
@@ -221,14 +221,14 @@ The following decisions have been established through review and should guide th
 2. **Bathrooms:** Store full and partial bathroom counts separately. Do not use a decimal total as the canonical representation. A total can be calculated when needed.
 3. **Features and search terms:** Keep amenities and parking as separate structured fields. Explicit `tags` are additional descriptive/search terms, not a place to duplicate amenities or parking. Themes/search tools can derive effective search terms from explicit tags plus amenities and parking (and selected structured facts). Tags do not need to be displayed as badges.
 4. **Pricing:** Pricing is optional. The model must not require owners to publish rates or assume per-person, semester, or other specialized pricing. A general pricing structure and its exact field names remain to be designed against actual use cases.
-5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
+5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Apartment Reference Site already uses `units` as an array of actual physical unit numbers for a grouped offering; the values may be non-consecutive. Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
 6. **Parent and child pages:** A parent property/building page can group child rental units and hold shared information. The parent is not automatically a rentable offering; offering the whole property must be represented explicitly if that capability is later needed.
 7. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental property can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
 
 The following concepts remain candidates for further design, rather than settled schema fields:
 
 - Whether to model physical property/building, rentable space, and public rental offering as separate explicit entities or represent their relationships more lightly in page content.
-- The exact field(s) needed to identify a grouped unit type, unit range, and/or count.
+- Whether grouped offerings need additional metadata beyond the observed `units` array of physical unit identifiers (for example, a unit-type label or an availability count).
 - The canonical pricing structure, including how to represent recurring, semester, or other rate periods without requiring any one of them.
 - Pet policy beyond the existing boolean representation, including case-by-case policies and pet deposits.
 - Media inheritance and whether parent images should automatically appear in a unit gallery.
@@ -257,7 +257,7 @@ A critical unresolved question is whether the physical property and the public r
 Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
 1. **Entity model and whole-property availability:** How explicitly should the content model distinguish a physical property/building, a rentable space, and a public rental offering? A parent building is not automatically rentable; a whole-building offer would need to be explicit.
-2. **Grouped-offering metadata:** The grouped-offering pattern is agreed. Decide whether the schema needs optional unit type, unit range, count, or availability fields, and which are actually useful across sites.
+2. **Grouped-offering metadata:** The `units` array of physical unit identifiers is an observed Apartment Reference Site field and is included in the grouped-unit example. Decide whether any additional metadata, such as a unit-type label or availability count, is useful across sites; do not reduce `units` to a count or assume unit numbers form a continuous range.
 3. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
 4. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
 5. **Pricing structure:** Pricing is optional. Define a generic representation only after reviewing real examples across the products; do not make semester or per-person pricing assumptions.
