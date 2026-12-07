@@ -109,6 +109,24 @@ The following areas remain open and should not be inferred from this draft:
 - Apartments-specific content such as kitchens, level, floorplans, FAQ, and unit comparisons.
 - Legacy field aliases and migration strategy.
 
-## 9. Example
+## 9. Hugo content examples
 
-See the YAML examples in [examples/](examples/) for a standalone property, a parent with a child unit, and a grouped unit-type offering. They illustrate the draft vocabulary and relationships; they are not yet a migration prescription.
+The [examples directory](examples/) uses a Hugo-like content tree to make page relationships explicit:
+
+```text
+examples/
+├── standalone-property/
+│   └── index.md
+├── multi-unit-building/
+│   ├── _index.md
+│   ├── unit-a.md
+│   └── unit-b.md
+└── grouped-unit-type/
+    └── index.md
+```
+
+- `standalone-property/index.md` is a standalone rental property.
+- `multi-unit-building/_index.md` is the parent branch bundle; `unit-a.md` and `unit-b.md` are child rental-unit pages.
+- `grouped-unit-type/index.md` represents multiple equivalent apartments grouped by type.
+
+These are illustrative Hugo content examples, not a required folder structure for customers or a migration prescription.
