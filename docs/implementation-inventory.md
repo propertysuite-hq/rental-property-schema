@@ -13,6 +13,7 @@ This document describes observed implementation behavior. It does not declare th
 | Hometown Student Rentals | Existing student rental site; reference for Campus | Content front matter, site parameters, detail template, JSON-LD partial |
 | Apartments Hugo Theme | Existing commercial theme; reference product and Roberts Apartments implementation | README, apartment archetype, apartment detail layout, pricing partial |
 | Real Estate JSON-LD | Shared structured-data component | README and unit/property partials |
+| Gallery & Lightbox | Shared Hugo gallery component | Tool page, repository README, v1.0.0 release, and current gallery implementations in Hometown and Apartments/Roberts |
 
 The Hometown sites contain substantially overlapping property content. The same representative property examples were found in both sites. The student site additionally has page-level `meta.title` and `meta.description` on some content.
 
@@ -71,8 +72,9 @@ The Hometown sites contain substantially overlapping property content. The same 
 | Field / mechanism | Observed use | Notes |
 |---|---|---|
 | Page-bundle image resources | Hometown and Apartments theme | Images are attached to the page or page bundle, not described by a single frontmatter field |
+| Gallery & Lightbox component | Shared standalone Hugo component in `propertysuite-hq/gallery-lightbox`, released as v1.0.0 | Supports responsive grid or carousel presentation, optional Fancybox lightbox, page-bundle resources, captions, and alt text. Current installation docs describe copying partials, shortcode, CSS, and CDN assets into a site; it is not currently documented as a Hugo Module. |
 | `main.jpeg` | Hometown templates look for parent and/or page resource by this conventional filename | Current parent/child behavior differs between Hometown sites |
-| `gallery` | Apartments theme list of gallery image references | Separate from automatic page resources |
+| `gallery` | Apartments theme list of gallery image references | Separate from automatic page resources; the shared Gallery & Lightbox component accepts an image list and page resources |
 | `floorplans` | Apartments theme list of `filename`, `caption` (README example also has `alt`) | Apartment-specific presentation/media concept |
 | `faq` | Apartments theme list of `question` and `answer` | Optional content block |
 | `unitsCompare` | Apartments theme links to related units using `url` and `title` | Comparison/navigation feature |
@@ -152,7 +154,7 @@ The precise treatment of an explicitly empty list (clear inherited values versus
 
 ## 4. Apartments theme-specific fields
 
-The Apartments theme currently supports a richer, more student/apartment-focused presentation:
+The Apartments theme currently supports a richer, more student/apartment-focused presentation. Its gallery partials use Swiper and Fancybox-style lightbox integration; the standalone Gallery & Lightbox component was extracted from the Apartments theme as a reusable, theme-independent implementation. Roberts Apartments is the real-world Apartments implementation used to validate this gallery behavior.
 
 - `subtitle`, `summary`, `description`, `seoTitle`, `cardTitle`
 - `bedrooms`, `baths.full`, `baths.partial`, `occupancy`
@@ -228,6 +230,7 @@ The following concepts remain candidates for further design, rather than settled
 - The canonical pricing structure, including how to represent recurring, semester, or other rate periods without requiring any one of them.
 - Pet policy beyond the existing boolean representation, including case-by-case policies and pet deposits.
 - Media inheritance and whether parent images should automatically appear in a unit gallery.
+- Gallery integration strategy: whether the standalone Gallery & Lightbox should be consumed as a Hugo Module or included as a vendored/copy-based component, and how themes can customize presentation while reusing its behavior.
 - Whether SEO fields remain entirely presentation metadata and how to normalize `meta.title`, `seoTitle`, and related fields.
 - Which Apartments-specific fields (`kitchens`, `level`, `combo`, `layout`, `floorplans`, `faq`, and `unitsCompare`) belong in a shared content model versus theme presentation.
 - Legacy alias support and migration strategy.
@@ -265,7 +268,7 @@ Only unresolved decisions belong in this section. Resolved decisions are recorde
 
 ## 10. Follow-up work
 
-Tasks that can be completed independently should be tracked as GitHub issues rather than kept as discussion bullets in this PR. The likely follow-ups are a complete frontmatter frequency scan, a deeper Apartments/Roberts implementation audit, and a JSON-LD mapping and call-site review. Create those issues when we are ready to take them on, and link them back to this PR.
+Tasks that can be completed independently should be tracked as GitHub issues rather than kept as discussion bullets in this PR. The likely follow-ups are a complete frontmatter frequency scan, a deeper Apartments/Roberts implementation audit, a JSON-LD mapping and call-site review, and integration of the shared Gallery & Lightbox component into Hometown Rentals and Hometown Student. Create those issues when we are ready to take them on, and link them back to this PR.
 
 No production content or theme repositories have been changed as part of this inventory.
 
