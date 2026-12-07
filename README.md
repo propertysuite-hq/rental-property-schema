@@ -6,16 +6,18 @@ This repository is being developed from real implementations in the General Rent
 
 ## Status
 
-The schema is under discovery and review. See [the implementation inventory](docs/implementation-inventory.md) for the current findings and open decisions.
+The schema is moving from discovery into a **provisional draft**. See [the implementation inventory](docs/implementation-inventory.md) for implementation evidence and [the draft schema](SCHEMA.md) for the agreed direction and initial field definitions.
 
-No theme or site should migrate to a new field model until the schema decisions are reviewed and agreed.
+The draft is for review, not yet a versioned compatibility contract. No theme or site should migrate until the remaining model decisions and examples are reviewed and agreed.
 
 ## Goals
 
 - Define a consistent vocabulary for rental properties, buildings, and independently rentable units.
 - Preserve useful existing content and avoid requiring fields customers do not have.
 - Keep site/business configuration separate from property content.
-- Provide a stable input model for Dwelling, Campus, Apartments, and the Real Estate JSON-LD component.
+- Provide a consistent input model for Dwelling, Campus, Apartments, and the Real Estate JSON-LD component.
+- Support standalone properties, parent/building pages, individual units, and grouped offerings for equivalent units.
+- Define inheritance and derived search terms without tying the schema to Hugo's list/single layout terminology.
 - Document migration and compatibility paths before changing existing sites.
 
 ## Related implementations
