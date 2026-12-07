@@ -2,6 +2,16 @@
 title: "One-Bedroom Apartments"
 # One page intentionally represents multiple equivalent physical apartments.
 # This page is grouped by unit type, as on Roberts Apartments.
+units:
+  - 1
+  - 2
+  - 4
+  - 5
+  - 7
+  - 8
+  - 10
+  - 11
+  - 13
 basics:
   bedrooms: 1
   bathrooms:
@@ -16,4 +26,4 @@ info:
   occupancy: 2
 ---
 
-This page represents the one-bedroom apartment type, not one specific physical apartment. Exact fields for unit-type labels, physical-unit counts, or availability are intentionally not standardized in this draft.
+This page represents the one-bedroom apartment type, not one specific physical apartment. The `units` value identifies the physical apartment numbers represented by this grouped offering. Unit numbers need not be consecutive.
