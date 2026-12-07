@@ -103,6 +103,8 @@ Example: `content/apartments/sample-building/_index.md` plus `unit-a.md`, `unit-
 - reference implementation templates merge parent and child amenities and parking for display.
 - Basic facts are read from the child page only.
 - The detail template uses a parent `main.jpeg` as a lead image, but the gallery reads only the current page's image resources.
+- The General Rental Reference and reference implementation Student gallery partials currently implement their own image-resource grids using older hugo-easy-gallery styling/lightbox conventions; each site also has a shortcode with additional directory/inner-content behavior.
+- The shared Gallery & Lightbox tool provides a reusable grid/carousel implementation with optional lightbox. Its current documented API expects an image list with filename/caption/alt values and page resources. Integration should preserve useful reference implementation behavior, especially automatic discovery of page-bundle images, rather than requiring needless front matter duplication.
 - Parent descriptive body content is not currently included in the unit detail page (the template contains a comment noting this gap).
 
 ### C. One address/building with multiple rental sides or units
