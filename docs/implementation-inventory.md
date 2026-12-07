@@ -176,7 +176,7 @@ Current code gives these fields overlapping responsibilities:
 - `tags` participates in Hometown search/related-content matching and is used as JSON-LD keywords. In the Hometown source, it often repeats values already present in amenities or parking (e.g. “Washer/Dryer”, “Off Street Parking”).
 - The Hometown Student JSON-LD partial combines parent/child tags and amenities for `amenityFeature`, while its `keywords` output reads the current page's tags only.
 
-A possible direction to discuss (not yet adopted): retain structured fields as the source of truth and treat explicit tags as additional descriptive/search terms. A theme could derive searchable terms from amenities, parking, and selected structured values without requiring authors to duplicate them in `tags`. Tags need not be displayed as badges. Search/SEO value should come from useful content and indexable pages, not from emitting a large keyword list.
+Agreed direction: retain structured fields as the source of truth and treat explicit tags as additional descriptive/search terms. Themes/search tools can derive searchable terms from amenities, parking, and selected structured values without requiring authors to duplicate them in `tags`. Tags need not be displayed as badges. Search/SEO value should come from useful content and indexable pages, not from emitting a large keyword list.
 
 ## 6. Site configuration versus property content
 
@@ -232,7 +232,7 @@ The following concepts remain candidates for further design, rather than settled
 - Which Apartments-specific fields (`kitchens`, `level`, `combo`, `layout`, `floorplans`, `faq`, and `unitsCompare`) belong in a shared content model versus theme presentation.
 - Legacy alias support and migration strategy.
 
-## 9. Earlier open questions
+## 8A. Candidate concepts from the initial inventory
 
 The following concepts appear across the current implementations and should be evaluated for the shared model:
 
@@ -247,9 +247,9 @@ The following concepts appear across the current implementations and should be e
 
 A critical unresolved question is whether the physical property and the public rental offering should be modeled as distinct concepts. This matters for a building where units can be leased separately, where the entire building may also be offered as one rental, or where a page represents several similar units.
 
-## 9. Open questions for review
+## 9. Remaining open questions
 
-Please review these before we freeze field names or publish a schema version:
+The following items remain open after the first provisional schema draft:
 
 1. **Entity model and whole-property availability:** Still open. The current direction does not make a parent building automatically rentable; a whole-property offering would need explicit representation.
 2. **Grouped units:** Agreed in principle. One page may represent equivalent units grouped by number/range or type. Exact metadata remains open.
@@ -265,9 +265,9 @@ Please review these before we freeze field names or publish a schema version:
 12. **Apartments-specific fields:** Still need to distinguish reusable content concepts from theme-specific presentation.
 13. **Legacy compatibility:** Still open.
 
-## 10. Next inventory work
+## 10. Next work
 
-This first pass focuses on representative content and the key templates. Before drafting the canonical schema, the inventory should be expanded to:
+The first schema draft is now available for review. Further work should expand the inventory and validate the draft against:
 
 - Scan all Markdown front matter in both Hometown sites and report field frequency and value-shape variations (including rare/legacy fields).
 - Inspect the full Apartments theme templates/partials and the Roberts Apartments consuming-site content to distinguish fields actually used from archetype/documentation-only fields.
