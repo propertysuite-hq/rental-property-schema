@@ -247,31 +247,25 @@ The following concepts appear across the current implementations and should be e
 
 A critical unresolved question is whether the physical property and the public rental offering should be modeled as distinct concepts. This matters for a building where units can be leased separately, where the entire building may also be offered as one rental, or where a page represents several similar units.
 
-## 9. Remaining open questions
+## 9. Remaining schema decisions
 
-The following items remain open after the first provisional schema draft:
+Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
-1. **Entity model and whole-property availability:** Still open. The current direction does not make a parent building automatically rentable; a whole-property offering would need explicit representation.
-2. **Grouped units:** Agreed in principle. One page may represent equivalent units grouped by number/range or type. Exact metadata remains open.
-3. **Bathrooms:** Agreed: separate full and partial counts; derive totals as needed.
-4. **Bedrooms and naming:** The first draft uses `basics.bedrooms`; confirm whether this is the preferred canonical name or whether another name better fits the whole model.
-5. **Features:** Keep `amenities` and `parking` separate. How Apartments' `features` maps to amenities remains a migration question.
-6. **Tags:** Agreed: explicit tags are supplemental; search terms may be derived from tags, amenities, and parking.
-7. **Pricing:** Agreed: optional and not tied to semester/per-person pricing. Exact structure remains open.
-8. **Pet policy:** The current boolean can be represented, but richer policy values and pet deposits remain open.
-9. **Inheritance:** Agreed at the conceptual level; explicit false/zero override. Empty-list semantics remain open.
-10. **Media inheritance:** Still open.
-11. **SEO fields:** Still open.
-12. **Apartments-specific fields:** Still need to distinguish reusable content concepts from theme-specific presentation.
-13. **Legacy compatibility:** Still open.
+1. **Entity model and whole-property availability:** How explicitly should the content model distinguish a physical property/building, a rentable space, and a public rental offering? A parent building is not automatically rentable; a whole-building offer would need to be explicit.
+2. **Grouped-offering metadata:** The grouped-offering pattern is agreed. Decide whether the schema needs optional unit type, unit range, count, or availability fields, and which are actually useful across sites.
+3. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
+4. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
+5. **Pricing structure:** Pricing is optional. Define a generic representation only after reviewing real examples across the products; do not make semester or per-person pricing assumptions.
+6. **Pet policy:** Decide whether the boolean is sufficient or whether to support values such as case-by-case, plus any separate pet-deposit concept.
+7. **Empty-list inheritance:** Define whether an explicitly empty `amenities` or `parking` list clears inherited values or simply contributes no local values.
+8. **Media inheritance:** Decide whether parent/building images automatically appear in child-unit galleries and how shared versus unit-specific media is identified.
+9. **SEO metadata:** Determine whether and how legacy SEO fields are normalized; keep SEO metadata distinct from rental-property facts.
+10. **Apartments-specific fields:** Determine which of `kitchens`, `level`, `floorplans`, `faq`, and `unitsCompare` are reusable content concepts versus theme presentation features.
+11. **Legacy compatibility:** Define field aliases and migration strategy after the canonical model is agreed.
 
-## 10. Next work
+## 10. Follow-up work
 
-The first schema draft is now available for review. Further work should expand the inventory and validate the draft against:
-
-- Scan all Markdown front matter in both Hometown sites and report field frequency and value-shape variations (including rare/legacy fields).
-- Inspect the full Apartments theme templates/partials and the Roberts Apartments consuming-site content to distinguish fields actually used from archetype/documentation-only fields.
-- Review all JSON-LD call sites and actual site configuration shapes.
-- Add sanitized examples for standalone properties, multi-unit buildings, an individual unit, and grouped units only after the entity model is agreed.
+Tasks that can be completed independently should be tracked as GitHub issues rather than kept as discussion bullets in this PR. The likely follow-ups are a complete frontmatter frequency scan, a deeper Apartments/Roberts implementation audit, and a JSON-LD mapping and call-site review. Create those issues when we are ready to take them on, and link them back to this PR.
 
 No production content or theme repositories have been changed as part of this inventory.
+
