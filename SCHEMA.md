@@ -1,0 +1,114 @@
+# Rental Property Content Model — Draft
+
+**Status:** Provisional proposal for review  
+**Schema maturity:** Pre-release; field names and semantics may change  
+**Scope:** Rental-property page front matter shared by PropertySuiteHQ themes and tools
+
+This document defines the first proposed canonical vocabulary based on the reviewed General Rental Reference, Student Rental Reference, Apartments theme, and Apartment Reference Site use cases. It is Hugo-independent in meaning, even though the initial implementation is intended for Hugo content front matter.
+
+## 1. Content page patterns
+
+The model must support these patterns without requiring customers to reorganize their content:
+
+- **Standalone rental property:** One page describes one rentable house, apartment, duplex, or other space.
+- **Parent property/building:** A page groups related child rental units and stores information shared by those units. The parent is not automatically available for rent as a whole.
+- **Individual rental unit:** A page describes one independently identifiable rentable space.
+- **Grouped rental offering:** One page describes multiple equivalent physical units. The grouping may be by a unit-number range (for example, units 3–6) or by unit type (for example, all 1-bedroom apartments, as on Apartment Reference Site).
+
+A grouped offering is not one oversized physical unit. It is acceptable to use one page when the units share the characteristics prospective tenants need to compare. Create individual pages when meaningful differences in features, floor plan, media, rental terms, availability, or tenant selection make that useful. The schema does not require a page or record for every physical unit.
+
+## 2. Hugo presentation is not schema
+
+Hugo's **list** and **single** are presentation/layout concepts:
+
+- A parent/building page commonly uses a list layout to show child rental units.
+- An individual unit commonly uses a single layout.
+- A standalone rental property can use a single layout without a parent.
+- A grouped offering may be rendered using whichever layout best presents that site's content.
+
+Do not add schema values such as `list` or `single` to describe the kind of rental entity. Themes decide layouts from content relationships and their own presentation rules.
+
+## 3. First canonical field proposal
+
+The first draft uses a small set of structured fields and preserves the useful separation already present in the source sites.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `basics.bedrooms` | non-negative integer | Number of bedrooms represented by this page |
+| `basics.bathrooms.full` | non-negative integer | Number of full bathrooms |
+| `basics.bathrooms.partial` | non-negative integer | Number of partial bathrooms |
+| `amenities` | string array | Features and conveniences associated with the property/unit |
+| `parking` | string array | Parking arrangements; kept separate from amenities |
+| `info.deposit` | non-negative number | Deposit amount, when known and published |
+| `info.pets` | boolean | Whether pets are permitted, using the current source model |
+| `info.occupancy` | non-negative integer | Maximum permitted occupancy, when known |
+| `tags` | string array | Additional descriptive/search terms not already represented by structured fields |
+
+All fields are optional. A site should not need to provide data it does not collect or publish. Hugo page metadata such as `title`, `date`, `draft`, and `aliases` remains governed by Hugo and the consuming site.
+
+### Naming notes
+
+- Use `basics.bedrooms` rather than the legacy `basics.beds` or top-level `bedrooms`.
+- Use `basics.bathrooms.full` and `basics.bathrooms.partial`; do not store a decimal bathroom total as the canonical value. A total can be calculated for display or structured-data output.
+- Keep deposit, pet permission, and occupancy under `info` in this first draft to retain a clear grouping of rental-specific information.
+- Keep `amenities` and `parking` separate. Do not require customers to repeat those values in `tags`.
+
+These names are a draft and should be checked against the full frontmatter inventory before a schema version is declared.
+
+## 4. Inheritance and merge behavior
+
+Resolve inherited values from least specific to most specific:
+
+1. Site defaults
+2. Parent property/building
+3. Individual rental unit
+
+A value explicitly set at a more specific level takes precedence over the inherited value.
+
+- **Scalar values** such as bedroom count, occupancy, deposit, or pet permission replace the inherited value.
+- **Amenities and parking** combine inherited parent values with values specific to the unit, de-duplicating equivalent entries. A theme may define display ordering, but should not silently discard either source.
+- **Explicit false and zero are values.** For example, `info.pets: false` must override a parent value of `true`, and `info.deposit: 0` must override a non-zero inherited deposit. Template truthiness/default helpers must not treat these as absent.
+- **Missing values** inherit from the next less-specific level.
+
+The behavior of an explicitly empty amenities/parking array is not yet settled. It must be defined before implementations use an empty array to mean either “clear inherited values” or “no local additions.”
+
+## 5. Tags and search
+
+`tags` is a supplemental field for descriptive terms that do not already have a suitable structured field. The effective search collection can be derived from:
+
+- Explicit `tags`
+- `amenities`
+- `parking`
+- Selected structured facts where useful to the site's search experience (for example, bedroom count or pet permission)
+
+Do not require duplicate values in front matter. Search tags do not have to be rendered as visible badges. This is a discovery/filtering convenience, not a claim that a large keyword list independently improves SEO.
+
+## 6. Optional pricing
+
+Pricing is optional and must not be required by the shared content model. Some properties publish no price; others may publish a monthly rate, semester rate, per-unit rate, or another arrangement. Do not assume per-person or semester pricing.
+
+A generic pricing structure and exact field names are intentionally deferred until the actual pricing use cases across Apartments, Dwelling, and Campus have been inventoried. The existing Apartments fields (`semesterRate`, `rate_period`, `deposit`, and related aliases) should be handled as a migration/compatibility concern, not copied wholesale into the common model.
+
+## 7. JSON-LD relationship
+
+This content model is not intended to copy Schema.org property names. The JSON-LD component should map canonical fields to the appropriate Schema.org types and properties. For example, bedroom and full/partial bathroom values can be mapped to structured-data properties without making Schema.org naming the frontmatter vocabulary.
+
+Site/business identity (company name, contact details, postal address, and business-level property type) remains site configuration, separate from an individual rental page.
+
+## 8. Not defined yet
+
+The following areas remain open and should not be inferred from this draft:
+
+- Explicit representation of physical property/building versus rentable space versus public rental offering.
+- Exact grouped-offering metadata (unit type, range, count, and whether availability counts belong here).
+- Whole-property rental offers for buildings that also contain separately rentable units.
+- General pricing structure and rate periods.
+- Richer pet policies and pet deposits.
+- Media inheritance and shared-gallery behavior.
+- SEO metadata conventions.
+- Apartments-specific content such as kitchens, level, floorplans, FAQ, and unit comparisons.
+- Legacy field aliases and migration strategy.
+
+## 9. Example
+
+See the YAML examples in [examples/](examples/) for a standalone property, a parent with a child unit, and a grouped unit-type offering. They illustrate the draft vocabulary and relationships; they are not yet a migration prescription.
