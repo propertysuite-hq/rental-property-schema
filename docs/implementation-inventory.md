@@ -113,13 +113,18 @@ Example: `content/houses/107-109-s-poplar/_index.md` with `107-s-poplar.md` and 
 - The user has clarified that the two halves can be rented independently and parking is shared.
 - The data model should support shared property/building facts and independent rental offerings without forcing every child to repeat shared data.
 
-### D. One listing representing several similar units
+### D. One page representing a group or type of similar units
 
-Example: `content/apartments/231-e-chestnut/units-3-6.md`.
+Examples:
+- Hometown content: `content/apartments/231-e-chestnut/units-3-6.md`, representing several similar apartments.
+- Roberts Apartments: pages grouped by apartment type, such as all 1-bedroom units or all 2-bedroom units.
 
-- One page describes a group of units (3–6) sharing beds, baths, occupancy, amenities, and descriptive details.
-- Aliases point several historical unit URLs to the same page.
-- This should not be mistaken for one physical unit; it is a grouped listing/offer for multiple similar units.
+- One page can describe multiple physical units that share the characteristics important to prospective tenants.
+- The grouping may be based on a unit-number range (such as units 3–6) or a reusable unit type (such as 1-bedroom apartments).
+- This is an intentional content and marketing pattern, not merely a shortcut or an incomplete set of individual unit pages.
+- A grouped page must not imply that several physical units are one unusually large unit.
+- Separate pages are useful when units differ materially in features, floor plan, photos, rental terms, availability, or tenant-selection requirements. There is no requirement to create an individual page for every physical unit when the units are equivalent.
+- The schema should support grouped offerings without requiring a separate content record for every physical unit. The exact optional metadata for describing group size or type remains to be specified.
 
 ### E. Standalone listing represented by a flat content file
 
@@ -141,7 +146,9 @@ The current Hometown behavior is implemented in individual templates rather than
 - Beds/baths: basic-info partial reads only the current page's `basics`.
 - Images: parent main image can be used as a lead image; gallery displays current page resources only. Hometown Student also checks for a child `main.jpeg`; Hometown Rentals does not.
 
-These are observed implementation details, not recommendations. The canonical model should distinguish inheritance rules from the raw fields themselves and define how explicit false, zero, empty, and absent values behave.
+These are observed implementation details, not recommendations. The agreed direction for the canonical model is site defaults → parent property/building → individual rental unit. A more specific value overrides an inherited value. Scalar values replace inherited values; list behavior is field-specific and is expected to combine shared and local amenities/parking. Explicit `false` and `0` are meaningful overrides and must never be treated as missing.
+
+The precise treatment of an explicitly empty list (clear inherited values versus inherit) still needs a documented convention before implementation.
 
 ## 4. Apartments theme-specific fields
 
@@ -202,7 +209,30 @@ The Hometown Student local JSON-LD partial instead reads nested `basics.beds`, `
 
 This reinforces the need to agree on the canonical content vocabulary and entity relationships before changing JSON-LD. The JSON-LD mapping should be a separate specification: canonical rental fields map to Schema.org types/properties, but the content schema should not simply copy Schema.org naming.
 
-## 8. Preliminary candidate concepts (not decisions)
+## 8. Agreed model direction and remaining design work
+
+The following decisions have been established through review and should guide the first schema draft:
+
+1. **Inheritance:** Resolve defaults in this order: site defaults → parent property/building → individual rental unit. A more specific value overrides inherited values. Scalar values such as deposit replace the inherited value. Shared and unit-specific amenities/parking are combined. Explicit `false` and `0` must override inherited values; they are not equivalent to missing values.
+2. **Bathrooms:** Store full and partial bathroom counts separately. Do not use a decimal total as the canonical representation. A total can be calculated when needed.
+3. **Features and search terms:** Keep amenities and parking as separate structured fields. Explicit `tags` are additional descriptive/search terms, not a place to duplicate amenities or parking. Themes/search tools can derive effective search terms from explicit tags plus amenities and parking (and selected structured facts). Tags do not need to be displayed as badges.
+4. **Pricing:** Pricing is optional. The model must not require owners to publish rates or assume per-person, semester, or other specialized pricing. A general pricing structure and its exact field names remain to be designed against actual use cases.
+5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
+6. **Parent and child pages:** A parent property/building page can group child rental units and hold shared information. The parent is not automatically a rentable offering; offering the whole property must be represented explicitly if that capability is later needed.
+7. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental property can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
+
+The following concepts remain candidates for further design, rather than settled schema fields:
+
+- Whether to model physical property/building, rentable space, and public rental offering as separate explicit entities or represent their relationships more lightly in page content.
+- The exact field(s) needed to identify a grouped unit type, unit range, and/or count.
+- The canonical pricing structure, including how to represent recurring, semester, or other rate periods without requiring any one of them.
+- Pet policy beyond the existing boolean representation, including case-by-case policies and pet deposits.
+- Media inheritance and whether parent images should automatically appear in a unit gallery.
+- Whether SEO fields remain entirely presentation metadata and how to normalize `meta.title`, `seoTitle`, and related fields.
+- Which Apartments-specific fields (`kitchens`, `level`, `combo`, `layout`, `floorplans`, `faq`, and `unitsCompare`) belong in a shared content model versus theme presentation.
+- Legacy alias support and migration strategy.
+
+## 9. Earlier open questions
 
 The following concepts appear across the current implementations and should be evaluated for the shared model:
 
@@ -221,20 +251,19 @@ A critical unresolved question is whether the physical property and the public r
 
 Please review these before we freeze field names or publish a schema version:
 
-1. **Entity model:** Should we explicitly distinguish a physical property/building, a rentable unit/space, and a public listing/offer? This seems to fit the observed cases better than treating every Hugo page as a “property,” but it adds conceptual structure.
-2. **Whole-property availability:** For a multi-unit building, should the model allow the building itself to be offered as one rental, in addition to (or instead of) separate units? We need to represent the real-world possibility without requiring it for every building.
-3. **Grouped listings:** Should one listing be allowed to represent a set/range of equivalent units (as in units 3–6), while preserving the fact that it is multiple units rather than a single unit?
-4. **Bathrooms:** Should canonical data use `baths.full` and `baths.partial` (with total derived), or a single decimal total such as `1.5`? The current implementations disagree.
-5. **Bedrooms and naming:** Should the canonical field be `bedrooms` or `basics.beds`? A clear, consistent field matters more than preserving either historical shape indefinitely.
-6. **Features:** Should `amenities` be the canonical term, with `features` treated as an older/theme-specific alias? Should parking remain its own field?
-7. **Tags:** Confirm whether tags are additional search terms only, while search indexes can derive terms from structured property fields.
-8. **Rental terms:** Do we want to define rent/pricing and availability in the initial schema even when a site does not publish those values? Apartments has semester pricing; Hometown examples primarily show deposit and pet policy.
-9. **Pet policy:** Is a boolean sufficient, or should the model allow a policy such as allowed, not allowed, case-by-case, or unknown? Should pet deposit be a separate amount?
-10. **Inheritance:** Should shared property/building values be inherited by units by default, with explicit unit overrides? How should false, zero, empty arrays, and null mean “override” versus “inherit”?
-11. **Media inheritance:** Should building-level photos be available to a unit gallery by default, or only when explicitly referenced? Should shared and unit-specific photos be distinguishable?
-12. **SEO fields:** Should page-level SEO remain Hugo/theme presentation metadata rather than part of the rental-property schema? We should also normalize the difference between `meta.title` and `seoTitle` separately.
-13. **Apartments-specific fields:** Which of `kitchens`, `level`, `combo`, `layout`, `floorplans`, `faq`, and `unitsCompare` are reusable content concepts versus theme presentation features?
-14. **Legacy compatibility:** Should themes temporarily accept legacy field aliases during migration, or should migration scripts convert content once and themes support only the canonical names?
+1. **Entity model and whole-property availability:** Still open. The current direction does not make a parent building automatically rentable; a whole-property offering would need explicit representation.
+2. **Grouped units:** Agreed in principle. One page may represent equivalent units grouped by number/range or type. Exact metadata remains open.
+3. **Bathrooms:** Agreed: separate full and partial counts; derive totals as needed.
+4. **Bedrooms and naming:** The first draft uses `basics.bedrooms`; confirm whether this is the preferred canonical name or whether another name better fits the whole model.
+5. **Features:** Keep `amenities` and `parking` separate. How Apartments' `features` maps to amenities remains a migration question.
+6. **Tags:** Agreed: explicit tags are supplemental; search terms may be derived from tags, amenities, and parking.
+7. **Pricing:** Agreed: optional and not tied to semester/per-person pricing. Exact structure remains open.
+8. **Pet policy:** The current boolean can be represented, but richer policy values and pet deposits remain open.
+9. **Inheritance:** Agreed at the conceptual level; explicit false/zero override. Empty-list semantics remain open.
+10. **Media inheritance:** Still open.
+11. **SEO fields:** Still open.
+12. **Apartments-specific fields:** Still need to distinguish reusable content concepts from theme-specific presentation.
+13. **Legacy compatibility:** Still open.
 
 ## 10. Next inventory work
 
