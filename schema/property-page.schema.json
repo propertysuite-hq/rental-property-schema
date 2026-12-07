@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://propertysuitehq.com/schemas/rental-property-page.schema.json",
+  "title": "Rental Property Page Front Matter",
+  "description": "Provisional validation schema for shared rental-property fields. This is a pre-release draft and not yet a compatibility contract.",
+  "type": "object",
+  "properties": {
+    "basics": {
+      "type": "object",
+      "description": "Physical characteristics of the rental property or units represented by this page.",
+      "properties": {
+        "bedrooms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of bedrooms."
+        },
+        "bathrooms": {
+          "type": "object",
+          "properties": {
+            "full": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of full bathrooms."
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of partial bathrooms."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "amenities": {
+      "type": "array",
+      "description": "Features and conveniences. May be combined with inherited parent amenities.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "parking": {
+      "type": "array",
+      "description": "Parking arrangements, kept separate from amenities.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "info": {
+      "type": "object",
+      "description": "Rental-specific information.",
+      "properties": {
+        "deposit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Deposit amount; zero is a meaningful explicit value."
+        },
+        "pets": {
+          "type": "boolean",
+          "description": "Whether pets are permitted; false is a meaningful explicit value."
+        },
+        "occupancy": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum permitted occupancy."
+        }
+      },
+      "additionalProperties": true
+    },
+    "tags": {
+      "type": "array",
+      "description": "Additional descriptive/search terms. Do not duplicate amenities or parking solely for search.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": true
+}
