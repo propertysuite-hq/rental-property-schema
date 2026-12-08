@@ -122,7 +122,7 @@ These capabilities should be available to rental themes generally, rather than b
 
 - **Kitchen details:** No separate kitchen section is planned initially. Use `amenities` for specific items (such as appliances) and `features` for tenant-friendly descriptions.
 - **Layout and floor:** Keep a rental's internal layout separate from its location within a building. `layout.levels` is the number of internal levels within the rental; `layout.description` is an optional human-readable description of the arrangement. `floor` identifies the rental's physical floor/location within the building.
-- **Floorplans:** associated floorplan images or documents, including captions and accessible text.
+- **Floorplans:** Use an optional `floorplans` array. Each entry represents one floorplan image and can include `units` (an optional array of physical unit identifiers), `filename`, `caption`, and `alt`. Multiple entries may reference the same units—for example, separate ground- and second-floor drawings for the same apartments. If `units` is omitted, the floorplan applies to the rental page/offering as a whole. Each image has its own caption and alt text. The floor or level can be identified in the caption; a separate structured floor/level field is not needed initially.
 - **FAQs:** reusable question-and-answer content for a rental or building.
 - **Comparisons:** references to other rental pages that should be presented as comparable alternatives. A theme can resolve those references and display selected information from each target page, rather than requiring authors to duplicate that information.
 
@@ -137,7 +137,7 @@ The following areas remain open and should not be inferred from this draft:
 - Richer pet policies and pet deposits.
 - Media inheritance and shared-gallery behavior.
 - SEO metadata conventions.
-- Exact field names and reference format for floorplans, FAQs, and shared comparisons.
+- Exact field names and reference format for FAQs and shared comparisons.
 - Legacy field aliases and migration strategy.
 
 ## 10. Hugo content examples
