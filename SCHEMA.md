@@ -53,12 +53,11 @@ All fields are optional. A site should not need to provide data it does not coll
 ### Naming notes
 
 - Use `basics.bedrooms` rather than the legacy `basics.beds` or top-level `bedrooms`.
-- Use `basics.baths.full` and `basics.baths.partial` for separate full and partial bathroom counts. Do not store a decimal bathroom total as the canonical value; derive a total for display or structured-data output.
-- Use `basics.baths.full` and `basics.baths.partial`; do not store a decimal bathroom total as the canonical value. A total can be calculated for display or structured-data output.
+- Use `basics.baths.full` and `basics.baths.partial` for separate full and partial bathroom counts. Do not store a decimal bathroom total as canonical data; derive a total for display or structured-data output.
 - Keep deposit, pet permission, and occupancy under `info` in this first draft to retain a clear grouping of rental-specific information.
 - Keep `amenities` and `parking` separate. Do not require customers to repeat those values in `tags`.
 
-These names are a draft and should be checked against the full frontmatter inventory before a schema version is declared.
+These are the agreed canonical names for the initial shared model. Legacy field aliases and migration handling will be addressed separately.
 
 ## 4. Inheritance and merge behavior
 
