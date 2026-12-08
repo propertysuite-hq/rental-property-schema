@@ -2,7 +2,7 @@
 title: "104 N. University Street"
 basics:
   bedrooms: 3
-  bathrooms:
+  baths:
     full: 2
     partial: 0
 amenities:
