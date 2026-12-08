@@ -39,8 +39,8 @@ The first draft uses a small set of structured fields and preserves the useful s
 | Field | Type | Meaning |
 |---|---|---|
 | `basics.bedrooms` | non-negative integer | Number of bedrooms represented by this page |
-| `basics.bathrooms.full` | non-negative integer | Number of full bathrooms |
-| `basics.bathrooms.partial` | non-negative integer | Number of partial bathrooms |
+| `basics.baths.full` | non-negative integer | Number of full bathrooms |
+| `basics.baths.partial` | non-negative integer | Number of partial bathrooms |
 | `amenities` | string array | Features and conveniences associated with the rental/unit |
 | `parking` | string array | Parking arrangements; kept separate from amenities |
 | `info.deposit` | non-negative number | Deposit amount, when known and published |
@@ -53,7 +53,8 @@ All fields are optional. A site should not need to provide data it does not coll
 ### Naming notes
 
 - Use `basics.bedrooms` rather than the legacy `basics.beds` or top-level `bedrooms`.
-- Use `basics.bathrooms.full` and `basics.bathrooms.partial`; do not store a decimal bathroom total as the canonical value. A total can be calculated for display or structured-data output.
+- Use `basics.baths.full` and `basics.baths.partial` for separate full and partial bathroom counts. Do not store a decimal bathroom total as the canonical value; derive a total for display or structured-data output.
+- Use `basics.baths.full` and `basics.baths.partial`; do not store a decimal bathroom total as the canonical value. A total can be calculated for display or structured-data output.
 - Keep deposit, pet permission, and occupancy under `info` in this first draft to retain a clear grouping of rental-specific information.
 - Keep `amenities` and `parking` separate. Do not require customers to repeat those values in `tags`.
 
