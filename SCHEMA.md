@@ -1,7 +1,5 @@
-# Rental Content Model — Draft
+# Rental Content Model
 
-**Status:** Provisional proposal for review  
-**Schema maturity:** Pre-release; field names and semantics may change  
 **Scope:** Rental page front matter shared by PropertySuiteHQ themes and tools
 
 This document defines the first proposed canonical vocabulary based on the reviewed General Rental Reference, Student Rental Reference, Apartments theme, and Apartment Reference Site use cases. It is Hugo-independent in meaning, even though the initial implementation is intended for Hugo content front matter.
@@ -32,9 +30,9 @@ Hugo's **list** and **single** are presentation/layout concepts:
 
 Do not add schema values such as `list` or `single` to describe the kind of rental entity. Themes decide layouts from content relationships and their own presentation rules.
 
-## 3. First canonical field proposal
+## 3. Canonical field listing
 
-The initial model uses optional structured fields. Customers should only provide information they collect and choose to publish.
+This model uses optional structured fields. Customers should only provide information they collect and choose to publish.
 
 | Field | Type | Meaning |
 |---|---|---|
