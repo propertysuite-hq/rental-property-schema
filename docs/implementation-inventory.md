@@ -128,7 +128,7 @@ Examples:
 - This is an intentional content and marketing pattern, not merely a shortcut or an incomplete set of individual unit pages.
 - A grouped page must not imply that several physical units are one unusually large unit.
 - Separate pages are useful when units differ materially in features, floor plan, photos, rental terms, availability, or tenant-selection requirements. There is no requirement to create an individual page for every physical unit when the units are equivalent.
-- The schema should support grouped offerings without requiring a separate content record for every physical unit. Roberts provides an existing example of a `units` array identifying the physical unit numbers represented by the grouped offering; unit numbers can be non-consecutive. Other optional group metadata, such as a display type or availability count, should be evaluated separately rather than inferred from this field.
+- The schema should support grouped offerings without requiring a separate content record for every physical unit. Roberts provides an existing example of a `units` array identifying the physical unit numbers represented by the grouped offering; unit numbers can be non-consecutive. The unit type can be derived from other content information or site organization when needed; no additional unit-type field is required at this stage. A count can be derived from the `units` array, so no separate count field is needed. Availability counts are not needed for current clients and are out of scope.
 
 ### E. Standalone listing represented by a flat content file
 
@@ -231,12 +231,13 @@ The following decisions have been established through review and should guide th
 4. **Pricing:** Pricing is optional. If an amount is supplied, its period (for example, monthly or semester) and basis (for example, per person or per unit) must also be identified. Period and basis are separate concepts. The model must not require owners to publish rates or assume one pricing arrangement. Exact field names and allowed values remain to be designed against actual use cases.
 5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Roberts Apartments already uses `units` as an array of actual physical unit numbers for a grouped offering; the values may be non-consecutive. Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
 6. **Parent and child pages:** A parent building page can group child rental units and hold shared information. The parent is not automatically a rentable offering; offering the whole building must be represented explicitly if that capability is later needed.
-7. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
+7. **Building and rental relationship:** A building and a rental are distinct concepts, but a physical space can be both. A standalone house can be a building and the rental offered to tenants. A building may also contain multiple independently offered rentals. A rental page can represent one rentable space or a grouped offering; a separate rental-offering entity is not needed for the current model. Whole-building offers alongside separately rentable units are not a current requirement and will not be designed into the initial model.
+8. **Availability:** A rental is assumed available unless explicitly marked otherwise. Listings should remain published and discoverable when unavailable, since prospective tenants may be considering future terms. The exact field name and status values remain open.
+9. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
 
 The following concepts remain candidates for further design, rather than settled schema fields:
 
-- Whether to model physical building, rentable space, and public rental offering as separate explicit entities or represent their relationships more lightly in page content.
-- Whether grouped offerings need additional metadata beyond the observed `units` array of physical unit identifiers (for example, a unit-type label or an availability count).
+- The exact availability field name and supported status values. The behavior agreed so far is documented above.
 - The canonical pricing structure, including period (such as month or semester) and basis (such as per person or per unit), without requiring any one arrangement.
 - Pet policy beyond the existing boolean representation, including case-by-case policies and pet deposits.
 - Media inheritance and whether parent images should automatically appear in a unit gallery.
@@ -259,15 +260,14 @@ The following concepts appear across the current implementations and should be e
 7. **Media** — page images, galleries, floorplans, video, and alt/caption metadata.
 8. **Search metadata** — explicit tags and derived searchable values.
 
-A critical unresolved question is whether the physical building and the public rental offering should be modeled as distinct concepts. This matters for a building where units can be leased separately, where the entire building may also be offered as one rental, or where a page represents several similar units.
+The agreed direction is that a building and a rental are distinct concepts, while a physical space can be both. A rental page may represent one space or a group of equivalent spaces. Whole-building offers alongside separately rentable units are not a current requirement.
 
 ## 9. Remaining schema decisions
 
 Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
-1. **Entity model and whole-building availability:** How explicitly should the content model distinguish a physical building, a rentable space, and a public rental offering? A parent building is not automatically rentable; a whole-building offer would need to be explicit.
-2. **Grouped-offering metadata:** The `units` array of physical unit identifiers is an observed Roberts Apartments field and is included in the grouped-unit example. Decide whether any additional metadata, such as a unit-type label or availability count, is useful across sites; do not reduce `units` to a count or assume unit numbers form a continuous range.
-3. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
+1. **Availability representation:** The agreed behavior is to assume availability unless explicitly stated otherwise, while keeping unavailable listings published for future discovery. The exact field name and supported status values remain to be defined.
+2. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
 4. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
 5. **Pricing structure:** Pricing is optional, but when an amount is present its period and basis must be explicit. Period (such as monthly or semester) and basis (such as per person or per unit) are separate dimensions. Finalize field names and allowed values after reviewing real examples across the products.
 6. **Pet policy:** Decide whether the boolean is sufficient or whether to support values such as case-by-case, plus any separate pet-deposit concept.
