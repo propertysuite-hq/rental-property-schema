@@ -135,7 +135,6 @@ The following areas remain open and should not be inferred from this draft:
 - Richer pet policies and pet deposits.
 - Media inheritance and shared-gallery behavior.
 - SEO metadata conventions.
-- Reusable rental-page content such as kitchen details, floor/location information, floorplans, FAQs, and comparisons to other rentals.
 - Exact field names and reference format for shared comparisons and the other reusable capabilities above.
 - Legacy field aliases and migration strategy.
 
@@ -155,7 +154,7 @@ examples/
     └── index.md
 ```
 
-- `standalone-property/index.md` is a standalone rental.
+- `standalone-rental/index.md` is a standalone rental.
 - `multi-unit-building/_index.md` is the parent branch bundle; `unit-a.md` and `unit-b.md` are child rental-unit pages.
 - `grouped-unit-type/index.md` represents multiple equivalent apartments grouped by type.
 
