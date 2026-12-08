@@ -85,9 +85,26 @@ Do not require duplicate values in front matter. Search tags do not have to be r
 
 ## 6. Optional pricing
 
-Pricing is optional and must not be required by the shared content model. Some properties publish no price; others may publish a monthly rate, semester rate, per-unit rate, or another arrangement. Do not assume per-person or semester pricing.
+Pricing is optional and must not be required by the shared content model. If a price is supplied, its period and pricing basis must also be identified; a bare amount is ambiguous.
 
-A generic pricing structure and exact field names are intentionally deferred until the actual pricing use cases across Apartments, Dwelling, and Campus have been inventoried. The existing Apartments fields (`semesterRate`, `rate_period`, `deposit`, and related aliases) should be handled as a migration/compatibility concern, not copied wholesale into the common model.
+Keep these concepts separate:
+
+- **Period:** how long the price covers or how often it recurs, such as `month` or `semester`.
+- **Basis:** what the amount applies to, such as `per_person` or `per_unit`.
+
+For example, a monthly per-person rate and a semester per-unit rate are different arrangements. Do not assume every property publishes pricing, or that all prices are monthly, semester-based, or per person.
+
+A candidate structure is:
+
+```yaml
+pricing:
+  amount: 450
+  currency: USD
+  period: month
+  basis: per_person
+```
+
+This is illustrative, not yet a finalized schema contract. The allowed period and basis values, support for ranges or multiple rate options, and the treatment of deposits remain to be agreed after reviewing actual use cases across Apartments, Dwelling, and Campus. The existing Apartments fields (`semesterRate`, `rate_period`, `deposit`, and related aliases) should be handled as a migration/compatibility concern, not copied wholesale into the common model.
 
 ## 7. JSON-LD relationship
 
