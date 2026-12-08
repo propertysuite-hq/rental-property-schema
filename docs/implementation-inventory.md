@@ -12,7 +12,7 @@ This document describes observed implementation behavior. It does not declare th
 | General Rental Reference | Existing general rental site; reference for Dwelling | Content front matter, site parameters, listing/detail templates, gallery, amenities/basic/additional-info partials |
 | Student Rental Reference | Existing student rental site; reference for Campus | Content front matter, site parameters, detail template, JSON-LD partial |
 | Apartments Hugo Theme | Existing commercial theme; reference product and Apartment Reference Site implementation | README, apartment archetype, apartment detail layout, pricing partial |
-| Real Estate JSON-LD | Shared structured-data component | README and unit/property partials |
+| Real Estate JSON-LD | Shared structured-data component | README and unit/building partials |
 | Gallery & Lightbox | Shared Hugo gallery component | Tool page, repository README, v1.0.0 release, and current gallery implementations in reference implementation and Apartments/Apartment Reference Site |
 
 The reference implementation sites contain substantially overlapping rental content. The same representative rental examples were found in both sites. The student site additionally has page-level `meta.title` and `meta.description` on some content.
@@ -201,7 +201,7 @@ The reference implementation `config/_default/params.yaml` files contain site/bu
 - site-level `deposit` default
 - theme/search settings such as `lunrSearch`, `hideAuthor`, `featureImage`, `mainSections`
 
-The standalone JSON-LD component expects site-level `contact.phone` and `contact.address.street/city/state/zip/country`, plus a `propertyType` setting. This differs from the reference implementation config shape. These are business/site configuration concerns, not per-rental content fields. The schema should define rental content separately from site/business identity and JSON-LD configuration.
+The standalone JSON-LD component expects site-level `contact.phone` and `contact.address.street/city/state/zip/country`, plus a site-level JSON-LD type override. This differs from the reference implementation config shape. These are business/site configuration concerns, not per-rental content fields. The schema should define rental content separately from site/business identity and JSON-LD configuration.
 
 ## 7. JSON-LD field mapping observations
 
