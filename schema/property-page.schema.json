@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://propertysuitehq.com/schemas/rental-property-page.schema.json",
+  "title": "Rental Page Front Matter",
+  "description": "Provisional JSON Schema for the canonical rental-page fields documented in SCHEMA.md. Hugo metadata, site-specific fields, and theme-specific extensions are permitted.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Visible page title and heading (h1)."
+    },
+    "seo": {
+      "type": "object",
+      "description": "Optional overrides for the HTML document title and meta description.",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "HTML document title override."
+        },
+        "description": {
+          "type": "string",
+          "description": "HTML meta description override."
+        }
+      },
+      "additionalProperties": true
+    },
+    "basics": {
+      "type": "object",
+      "description": "Physical characteristics represented by this rental page.",
+      "properties": {
+        "bedrooms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of bedrooms."
+        },
+        "baths": {
+          "type": "object",
+          "description": "Bathroom counts, stored separately rather than as a decimal total.",
+          "properties": {
+            "full": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of full bathrooms."
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of partial bathrooms."
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "features": {
+      "type": "array",
+      "description": "Tenant-friendly descriptive statements; additive through site, building, and rental inheritance.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "amenities": {
+      "type": "array",
+      "description": "Structured amenities and characteristics; additive through site, building, and rental inheritance.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "parking": {
+      "type": "array",
+      "description": "Structured parking arrangements; additive through site, building, and rental inheritance.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "tags": {
+      "type": "array",
+      "description": "Supplemental descriptive/search terms; effective search terms may also be derived from structured fields.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "info": {
+      "type": "object",
+      "description": "Rental-specific information.",
+      "properties": {
+        "pets": {
+          "type": "boolean",
+          "description": "Whether pets are permitted under the site's policy; false is an explicit value."
+        },
+        "occupancy": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Maximum permitted occupancy, when known."
+        }
+      },
+      "additionalProperties": true
+    },
+    "deposit": {
+      "type": "object",
+      "description": "Optional deposit terms. A more-specific deposit replaces an inherited deposit.",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "rent_multiple"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "amount",
+        "period",
+        "basis"
+      ],
+      "additionalProperties": true
+    },
+    "rates": {
+      "type": "array",
+      "description": "Optional published rental rates. Omit when no rates are published.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "period": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Duration covered by the rate, such as month or semester."
+          },
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the amount applies to, such as per_person or per_unit."
+          }
+        },
+        "required": [
+          "amount",
+          "period",
+          "basis"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "availability": {
+      "type": "object",
+      "description": "Optional availability details. If omitted, the rental is treated as available.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "available_from": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the rental is expected to become available; used only with status unavailable."
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "available"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "available_from"
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Optional editorial promotion flag. Not inherited; independent of availability."
+    },
+    "layout": {
+      "type": "object",
+      "description": "Internal arrangement of the rental, distinct from its physical floor in the building.",
+      "properties": {
+        "levels": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of internal levels within the rental."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional human-readable description of the internal arrangement."
+        }
+      },
+      "additionalProperties": true
+    },
+    "floor": {
+      "description": "Physical floor or location within the building; distinct from layout.levels.",
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "floorplans": {
+      "type": "array",
+      "description": "Optional floorplan images. Each entry represents one image.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "array",
+            "description": "Optional physical unit identifiers associated with this floorplan. If omitted, it applies to the rental page/offering as a whole.",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "caption"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "units": {
+      "type": "array",
+      "description": "Actual physical unit identifiers represented by a grouped rental offering; identifiers need not be consecutive.",
+      "items": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "unitsCompare": {
+      "type": "array",
+      "description": "References to comparable rental pages. Selected details should be retrieved from the referenced page rather than duplicated.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reference to another rental page."
+          },
+          "title": {
+            "type": "string",
+            "description": "Optional display label; defaults to the referenced page title."
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
