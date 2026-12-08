@@ -26,7 +26,7 @@ The draft is for review, not yet a versioned compatibility contract. No theme or
 - [Dwelling theme](https://github.com/propertysuite-hq/dwelling-theme)
 - [Campus theme](https://github.com/propertysuite-hq/campus-theme)
 - [Real Estate JSON-LD](https://github.com/propertysuite-hq/realestate-jsonld)
-- General Rental Reference and Student Rental Reference are private reference sites used to validate real-world content patterns.
+- Apartment Reference Site, General Rental Reference and Student Rental Reference are private reference sites used to validate real-world content patterns.
 
 ## Development
 
