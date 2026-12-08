@@ -19,7 +19,7 @@ A grouped offering is not one oversized physical unit. It is acceptable to use o
 
 A building and a rental are distinct concepts, but a physical space may be both. A standalone house, for example, is a building that can itself be offered as a rental. A building may also contain multiple rentals offered independently. The content model should support building-level information and rental-level information without requiring separate pages or records in every case. A rental can represent one rentable space or a grouped offering; a separate “rental offering” entity is not needed for the current model.
 
-**Availability direction:** A rental is treated as available unless it is explicitly marked otherwise. Listings may remain published and discoverable even when they are not currently available, since they can help prospective tenants plan for a future term. The exact availability field representation remains open.
+**Availability direction:** A rental is treated as available unless it is explicitly marked unavailable. Listings remain published and discoverable when unavailable. The optional `availability` object supports a status and, when unavailable, an optional future availability date.
 
 ## 2. Hugo presentation is not schema
 
@@ -34,30 +34,46 @@ Do not add schema values such as `list` or `single` to describe the kind of rent
 
 ## 3. First canonical field proposal
 
-The first draft uses a small set of structured fields and preserves the useful separation already present in the source sites.
+The initial model uses optional structured fields. Customers should only provide information they collect and choose to publish.
 
 | Field | Type | Meaning |
 |---|---|---|
+| `title` | string | Visible page title and heading (`h1`) |
+| `seo.title` | string | Optional HTML document title override |
+| `seo.description` | string | Optional meta description override |
 | `basics.bedrooms` | non-negative integer | Number of bedrooms represented by this page |
 | `basics.baths.full` | non-negative integer | Number of full bathrooms |
 | `basics.baths.partial` | non-negative integer | Number of partial bathrooms |
-| `amenities` | string array | Features and conveniences associated with the rental/unit |
-| `parking` | string array | Parking arrangements; kept separate from amenities |
-| `info.deposit` | non-negative number | Deposit amount, when known and published |
-| `info.pets` | boolean | Whether pets are permitted, using the current source model |
-| `info.occupancy` | non-negative integer | Maximum permitted occupancy, when known |
-| `tags` | string array | Additional descriptive/search terms not already represented by structured fields |
+| `features` | string array | Tenant-friendly descriptive statements |
+| `amenities` | string array | Structured amenities and characteristics |
+| `parking` | string array | Structured parking arrangements |
+| `tags` | string array | Additional descriptive/search terms |
+| `pets` | boolean | Whether pets are permitted, subject to the site's stated policy |
+| `occupancy` | non-negative integer | Maximum permitted occupancy, when known |
+| `deposit` | object | Optional deposit terms |
+| `rates` | object array | Optional published rental rates |
+| `availability` | object | Optional availability status and future date |
+| `featured` | boolean | Optional editorial promotion flag |
+| `layout.levels` | positive integer | Number of internal levels within the rental |
+| `layout.description` | string | Optional description of the internal arrangement |
+| `floor` | string or number | Physical floor/location within the building |
+| `floorplans` | object array | Optional floorplan images and unit associations |
+| `units` | array | Physical unit identifiers represented by a grouped offering |
+| `unitsCompare` | object array | References to comparable rental pages |
 
-All fields are optional. A site should not need to provide data it does not collect or publish. Hugo page metadata such as `title`, `date`, `draft`, and `aliases` remains governed by Hugo and the consuming site.
+Hugo metadata such as `date`, `draft`, and `aliases` remains governed by Hugo and the consuming site. Site/business identity and configuration are separate from rental-page content.
 
-### Naming notes
+### Naming and value notes
 
-- Use `basics.bedrooms` rather than the legacy `basics.beds` or top-level `bedrooms`.
-- Use `basics.baths.full` and `basics.baths.partial` for separate full and partial bathroom counts. Do not store a decimal bathroom total as canonical data; derive a total for display or structured-data output.
-- Keep deposit, pet permission, and occupancy under `info` in this first draft to retain a clear grouping of rental-specific information.
-- Keep `amenities` and `parking` separate. Do not require customers to repeat those values in `tags`.
+- Use `basics.bedrooms`, not legacy `basics.beds` or a flat `bedrooms` field.
+- Use `basics.baths.full` and `basics.baths.partial` for separate counts. Do not store decimal bathroom totals as canonical data; derive totals for display when needed.
+- `title` supplies the visible page heading. `seo.title` and `seo.description` independently override the HTML document title and meta description; each can be omitted and receive sensible theme-generated defaults.
+- `features` are readable, tenant-facing statements (for example, “A large living room for entertaining”). `amenities` are structured characteristics (for example, dishwasher or washer/dryer). `parking` remains separate.
+- `pets` is a simple optional boolean. `false` means pets are not permitted; `true` means pets are permitted subject to the site's actual policy. An omitted value inherits where configured.
+- A grouped offering may include a `units` array of actual physical identifiers. Values need not be consecutive; do not replace this with a count or inferred range.
+- All fields are optional unless a nested object is supplied, in which case its required members are described below.
 
-These are the agreed canonical names for the initial shared model. Legacy field aliases and migration handling will be addressed separately.
+These are the agreed canonical names and meanings for the initial shared model. Legacy field aliases and migration handling will be addressed separately.
 
 ## 4. Inheritance and merge behavior
 
@@ -67,14 +83,15 @@ Resolve inherited values from least specific to most specific:
 2. Parent building
 3. Individual rental unit
 
-A value explicitly set at a more specific level takes precedence over the inherited value.
+A more specific scalar value replaces the inherited value. An omitted value inherits from the next less-specific level.
 
-- **Scalar values** such as bedroom count, occupancy, deposit, or pet permission replace the inherited value.
-- **Amenities and parking** combine inherited parent values with values specific to the unit, de-duplicating equivalent entries. A theme may define display ordering, but should not silently discard either source.
-- **Explicit false and zero are values.** For example, `info.pets: false` must override a parent value of `true`, and `info.deposit: 0` must override a non-zero inherited deposit. Template truthiness/default helpers must not treat these as absent.
-- **Missing values** inherit from the next less-specific level.
+- **Scalar values** such as occupancy, deposit, pet permission, availability, and other single values replace inherited values.
+- **Additive lists** such as `features`, `amenities`, and `parking` combine values from site → building → rental, removing duplicates. A list at a more specific level adds values; it does not clear inherited values.
+- An empty list contributes no additional values. Since it has no effect, omit empty lists rather than including them.
+- **Explicit false and zero are values.** For example, `pets: false` must override a parent value of `true`, and a zero-valued amount must not be mistaken for a missing value.
+- `tags` are supplemental search terms. Effective search terms can be derived from explicit tags and inherited structured data.
 
-The behavior of an explicitly empty amenities/parking array is not yet settled. It must be defined before implementations use an empty array to mean either “clear inherited values” or “no local additions.”
+The theme must distinguish an omitted value from an explicitly supplied `false` or `0`; generic truthiness/default behavior must not erase those overrides.
 
 ## 5. Tags and search
 
@@ -87,28 +104,53 @@ The behavior of an explicitly empty amenities/parking array is not yet settled. 
 
 Do not require duplicate values in front matter. Search tags do not have to be rendered as visible badges. This is a discovery/filtering convenience, not a claim that a large keyword list independently improves SEO.
 
-## 6. Optional pricing
+## 6. Optional rates and deposits
 
-Pricing is optional and must not be required by the shared content model. If a price is supplied, its period and pricing basis must also be identified; a bare amount is ambiguous.
+Pricing is optional. Omit `rates` when no rates are published. When supplied, `rates` is an array so a rental can publish more than one rate option.
 
-Keep these concepts separate:
+Each rate has:
 
-- **Period:** how long the price covers or how often it recurs, such as `month` or `semester`.
-- **Basis:** what the amount applies to, such as `per_person` or `per_unit`.
+- `amount`: numeric amount
+- `period`: the duration covered by the rate (for example, `month` or `semester`)
+- `basis`: what the amount applies to (for example, `per_person` or `per_unit`)
 
-For example, a monthly per-person rate and a semester per-unit rate are different arrangements. Do not assume every rental publishes pricing, or that all prices are monthly, semester-based, or per person.
-
-A candidate structure is:
+Example:
 
 ```yaml
-pricing:
-  amount: 450
-  currency: USD
-  period: month
-  basis: per_person
+rates:
+  - amount: 450
+    period: month
+    basis: per_person
+  - amount: 4000
+    period: semester
+    basis: per_person
 ```
 
-This is illustrative, not yet a finalized schema contract. The allowed period and basis values, support for ranges or multiple rate options, and the treatment of deposits remain to be agreed after reviewing actual use cases across Apartments, Dwelling, and Campus. The existing Apartments fields (`semesterRate`, `rate_period`, `deposit`, and related aliases) should be handled as a migration/compatibility concern, not copied wholesale into the common model.
+Currency can default from site configuration (for example, USD); it does not need to be repeated on every rate initially. The period describes the duration covered, not a particular calendar semester or date range.
+
+A deposit is separate from rent rates and is an optional single object. When specified, it requires `type`, `amount`, `period`, and `basis`.
+
+Fixed deposit example:
+
+```yaml
+deposit:
+  type: fixed
+  amount: 500
+  period: one_time
+  basis: per_unit
+```
+
+Rent-multiple deposit example:
+
+```yaml
+deposit:
+  type: rent_multiple
+  amount: 1
+  period: month
+  basis: per_unit
+```
+
+Initially supported deposit types are `fixed` and `rent_multiple`. Percentage-based deposits are not part of the initial model. Both rates and deposits inherit from site → building → rental, with more-specific values replacing inherited values.
 
 ## 7. JSON-LD relationship
 
@@ -118,27 +160,30 @@ Site/business identity (company name, contact details, postal address, and busin
 
 ## 8. Shared rental-page capabilities
 
-These capabilities should be available to rental themes generally, rather than being reserved for the Apartments theme. Their final field names and presentation details still need to be specified:
+These capabilities can be useful across rental themes; they are not limited to the Apartments theme.
 
-- **Kitchen details:** No separate kitchen section is planned initially. Use `amenities` for specific items (such as appliances) and `features` for tenant-friendly descriptions.
-- **Layout and floor:** Keep a rental's internal layout separate from its location within a building. `layout.levels` is the number of internal levels within the rental; `layout.description` is an optional human-readable description of the arrangement. `floor` identifies the rental's physical floor/location within the building.
-- **Floorplans:** Use an optional `floorplans` array. Each entry represents one floorplan image and can include `units` (an optional array of physical unit identifiers), `filename`, `caption`, and `alt`. Multiple entries may reference the same units—for example, separate ground- and second-floor drawings for the same apartments. If `units` is omitted, the floorplan applies to the rental page/offering as a whole. Each image has its own caption and alt text. The floor or level can be identified in the caption; a separate structured floor/level field is not needed initially.
-- **FAQs:** reusable question-and-answer content for a rental or building.
-- **Comparisons:** references to other rental pages that should be presented as comparable alternatives. A theme can resolve those references and display selected information from each target page, rather than requiring authors to duplicate that information.
+- **Layout and floor:** `layout.levels` describes the number of internal levels within a rental. `layout.description` optionally describes the arrangement. `floor` identifies the rental's physical floor/location within its building. These are separate concepts.
+- **Floorplans:** Use an optional `floorplans` array. Each entry represents one image and can include `units` (an optional array of physical unit identifiers), `filename`, `caption`, and optional `alt`. Multiple entries may reference the same units, such as separate ground- and second-floor drawings. If `units` is omitted, the floorplan applies to the rental page/offering as a whole. The floor/level can be identified in the caption; a separate structured floor/level field on each entry is not needed initially.
+- **Comparisons:** The existing `unitsCompare` field is the starting point for a shared comparison capability. Each entry references another rental page by `url`. An optional `title` supplies a display label; if omitted, the theme uses the referenced page's `title`. The theme should retrieve selected information from the referenced page rather than requiring authors to duplicate it. Comparisons can link rentals within the same building or across buildings and locations.
+- **Media inheritance:** Building-level page-bundle images are automatically included in child rental galleries. Rental-specific page-bundle images are added to the inherited building images. This initial behavior does not require authors to duplicate image references in front matter.
+- **FAQs:** FAQ content is not part of the initial shared schema. The field was observed in the Apartments theme, but no practical use case has been established. It remains a possible future theme capability and can be revisited when a real need arises.
 
-The existing Apartments theme's `unitsCompare` demonstrates the comparison use case. The shared model should support comparisons across units in the same building and across rentals in different buildings or locations. Comparisons can support internal navigation and help visitors discover relevant alternatives.
+Kitchen details do not need a separate structured section initially. Use `amenities` for individual items such as appliances and `features` for tenant-friendly descriptions.
 
 ## 9. Not defined yet
 
-The following areas remain open and should not be inferred from this draft:
+The following areas are intentionally outside the initial model or still need implementation-level decisions:
 
-- Exact availability field name and supported status values.
-- General pricing structure and rate periods.
-- Richer pet policies and pet deposits.
-- Media inheritance and shared-gallery behavior.
-- SEO metadata conventions.
-- Exact field names and reference format for FAQs and shared comparisons.
-- Legacy field aliases and migration strategy.
+- Exact allowed values and presentation labels for rate `period` and `basis`.
+- Whether richer pet-policy details are warranted beyond the optional boolean; restrictions and pet deposits can currently be explained in `features` or page content.
+- Whether site-wide media inheritance has a practical use case. Building-to-rental image inheritance is agreed.
+- Exact comparison display fields and presentation. The reference format and title fallback are agreed.
+- Gallery integration strategy: whether the standalone Gallery & Lightbox should be consumed as a Hugo Module or included as a vendored/copy-based component.
+- JSON-LD mapping from the canonical rental fields to Schema.org.
+- Legacy field conversion details and the migration plan for existing content. The direction is to migrate the Apartments theme to a new version and then update Roberts Apartments, rather than retain permanent support for competing legacy field names.
+- Whether `combo` from the Apartments archetype represents a reusable content concept or a theme-specific presentation detail.
+
+FAQ schema is deferred because no actual use case has been identified; it is not an open requirement for the initial model.
 
 ## 10. Hugo content examples
 
