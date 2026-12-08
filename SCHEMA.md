@@ -19,7 +19,7 @@ A grouped offering is not one oversized physical unit. It is acceptable to use o
 
 A building and a rental are distinct concepts, but a physical space may be both. A standalone house, for example, is a building that can itself be offered as a rental. A building may also contain multiple rentals offered independently. The content model should support building-level information and rental-level information without requiring separate pages or records in every case. A rental can represent one rentable space or a grouped offering; a separate “rental offering” entity is not needed for the current model.
 
-**Availability direction:** A rental is treated as available unless it is explicitly marked unavailable. Listings remain published and discoverable when unavailable. The optional `availability` object supports a status and, when unavailable, an optional future availability date.
+**Availability direction:** A rental is treated as available unless it is explicitly marked unavailable. Listings remain published and discoverable when unavailable. The optional `availability` object supports `status: available` or `status: unavailable`. The optional `available_from` date is only used with `status: unavailable`.
 
 ## 2. Hugo presentation is not schema
 
@@ -48,12 +48,12 @@ The initial model uses optional structured fields. Customers should only provide
 | `amenities` | string array | Structured amenities and characteristics |
 | `parking` | string array | Structured parking arrangements |
 | `tags` | string array | Additional descriptive/search terms |
-| `pets` | boolean | Whether pets are permitted, subject to the site's stated policy |
-| `occupancy` | non-negative integer | Maximum permitted occupancy, when known |
+| `info.pets` | boolean | Whether pets are permitted, subject to the site's stated policy |
+| `info.occupancy` | non-negative integer | Maximum permitted occupancy, when known |
 | `deposit` | object | Optional deposit terms |
 | `rates` | object array | Optional published rental rates |
 | `availability` | object | Optional availability status and future date |
-| `featured` | boolean | Optional editorial promotion flag |
+| `featured` | boolean | Optional editorial promotion flag; defaults to false and is not inherited |
 | `layout.levels` | positive integer | Number of internal levels within the rental |
 | `layout.description` | string | Optional description of the internal arrangement |
 | `floor` | string or number | Physical floor/location within the building |
@@ -69,7 +69,9 @@ Hugo metadata such as `date`, `draft`, and `aliases` remains governed by Hugo an
 - Use `basics.baths.full` and `basics.baths.partial` for separate counts. Do not store decimal bathroom totals as canonical data; derive totals for display when needed.
 - `title` supplies the visible page heading. `seo.title` and `seo.description` independently override the HTML document title and meta description; each can be omitted and receive sensible theme-generated defaults.
 - `features` are readable, tenant-facing statements (for example, “A large living room for entertaining”). `amenities` are structured characteristics (for example, dishwasher or washer/dryer). `parking` remains separate.
-- `pets` is a simple optional boolean. `false` means pets are not permitted; `true` means pets are permitted subject to the site's actual policy. An omitted value inherits where configured.
+- `info.pets` is a simple optional boolean. `false` means pets are not permitted; `true` means pets are permitted subject to the site's actual policy. An omitted value inherits where configured.
+- `featured` is an optional editorial flag, defaults to `false`, and is not inherited. It is independent of availability; a listing can be featured even when unavailable, though a site may choose not to promote it.
+- Keep maximum occupancy at `info.occupancy`.
 - A grouped offering may include a `units` array of actual physical identifiers. Values need not be consecutive; do not replace this with a count or inferred range.
 - All fields are optional unless a nested object is supplied, in which case its required members are described below.
 
@@ -85,10 +87,10 @@ Resolve inherited values from least specific to most specific:
 
 A more specific scalar value replaces the inherited value. An omitted value inherits from the next less-specific level.
 
-- **Scalar values** such as occupancy, deposit, pet permission, availability, and other single values replace inherited values.
+- **Scalar values** such as `info.occupancy`, deposit, pet permission, availability, and other single values replace inherited values.
 - **Additive lists** such as `features`, `amenities`, and `parking` combine values from site → building → rental, removing duplicates. A list at a more specific level adds values; it does not clear inherited values.
 - An empty list contributes no additional values. Since it has no effect, omit empty lists rather than including them.
-- **Explicit false and zero are values.** For example, `pets: false` must override a parent value of `true`, and a zero-valued amount must not be mistaken for a missing value.
+- **Explicit false and zero are values.** For example, `info.pets: false` must override a parent value of `true`, and a zero-valued amount must not be mistaken for a missing value.
 - `tags` are supplemental search terms. Effective search terms can be derived from explicit tags and inherited structured data.
 
 The theme must distinguish an omitted value from an explicitly supplied `false` or `0`; generic truthiness/default behavior must not erase those overrides.
@@ -175,7 +177,6 @@ Kitchen details do not need a separate structured section initially. Use `amenit
 The following areas are intentionally outside the initial model or still need implementation-level decisions:
 
 - Exact allowed values and presentation labels for rate `period` and `basis`.
-- Whether richer pet-policy details are warranted beyond the optional boolean; restrictions and pet deposits can currently be explained in `features` or page content.
 - Whether site-wide media inheritance has a practical use case. Building-to-rental image inheritance is agreed.
 - Exact comparison display fields and presentation. The reference format and title fallback are agreed.
 - Gallery integration strategy: whether the standalone Gallery & Lightbox should be consumed as a Hugo Module or included as a vendored/copy-based component.
