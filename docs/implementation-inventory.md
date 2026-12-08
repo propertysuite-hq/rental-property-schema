@@ -39,15 +39,15 @@ The Hometown sites contain substantially overlapping rental content. The same re
 
 | Hometown field | Apartments / JSON-LD field | Observed meaning |
 |---|---|---|
-| `basics.beds` | `bedrooms` | Bedroom count |
-| `basics.baths` | `baths.full` + `baths.partial` | Hometown sometimes stores a decimal total (e.g. 1.5); Apartments stores full and partial counts separately |
+| `basics.beds` (legacy) | `bedrooms` | Bedroom count; canonical field is `basics.bedrooms` |
+| `basics.baths` (legacy total) | `baths.full` + `baths.partial` | Hometown sometimes stores a decimal total (e.g. 1.5); Apartments stores full and partial counts separately. Canonical fields are `basics.baths.full` and `basics.baths.partial`. |
 | `basics.half-bath` | `baths.partial` | Hometown legacy spelling; not consistently used |
 | `info.occupancy` | `occupancy` | Maximum/permit occupancy in examples |
 | — | `kitchens` | Apartments theme quick-facts field |
 | — | `level` | Apartments theme quick-facts label rendered as “Layout” |
 | — | `type` | Apartments archetype sets this to `apartments`; JSON-LD component also uses `type` as schema.org @type override. These are different concepts and should not be conflated. |
 
-**Important mismatch:** Hometown's `basics.baths` can be a decimal total, whereas the Apartments theme and standalone JSON-LD component model full and partial bathrooms separately. The canonical representation needs to be explicit about whether it stores a total, components, or both (with one derived).
+**Canonical direction:** Use `basics.bedrooms` for bedroom count and `basics.baths.full` / `basics.baths.partial` for separate bathroom counts. This aligns the nested `basics` structure while preserving the established distinction between full and partial bathrooms. Do not store a decimal bathroom total as canonical data; derive a total when needed. Legacy `basics.beds` and decimal `basics.baths` values will need migration/compatibility handling.
 
 ### Features and rental details
 
@@ -226,7 +226,7 @@ This reinforces the need to agree on the canonical content vocabulary and entity
 The following decisions have been established through review and should guide the first schema draft:
 
 1. **Inheritance:** Resolve defaults in this order: site defaults → parent building → individual rental unit. A more specific value overrides inherited values. Scalar values such as deposit replace the inherited value. Shared and unit-specific amenities/parking are combined. Explicit `false` and `0` must override inherited values; they are not equivalent to missing values.
-2. **Bathrooms:** Store full and partial bathroom counts separately. Do not use a decimal total as the canonical representation. A total can be calculated when needed.
+2. **Bedrooms and bathrooms:** Use `basics.bedrooms` instead of legacy `basics.beds`. Use `basics.baths.full` and `basics.baths.partial` as separate non-negative counts. Do not use a decimal bathroom total as canonical data; derive a total when needed.
 3. **Features and search terms:** Keep amenities and parking as separate structured fields. Explicit `tags` are additional descriptive/search terms, not a place to duplicate amenities or parking. Themes/search tools can derive effective search terms from explicit tags plus amenities and parking (and selected structured facts). Tags do not need to be displayed as badges.
 4. **Pricing:** Pricing is optional. If an amount is supplied, its period (for example, monthly or semester) and basis (for example, per person or per unit) must also be identified. Period and basis are separate concepts. The model must not require owners to publish rates or assume one pricing arrangement. Exact field names and allowed values remain to be designed against actual use cases.
 5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Roberts Apartments already uses `units` as an array of actual physical unit numbers for a grouped offering; the values may be non-consecutive. Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
@@ -267,8 +267,7 @@ The agreed direction is that a building and a rental are distinct concepts, whil
 Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
 1. **Availability representation:** The agreed behavior is to assume availability unless explicitly stated otherwise, while keeping unavailable listings published for future discovery. The exact field name and supported status values remain to be defined.
-2. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
-4. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
+2. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
 5. **Pricing structure:** Pricing is optional, but when an amount is present its period and basis must be explicit. Period (such as monthly or semester) and basis (such as per person or per unit) are separate dimensions. Finalize field names and allowed values after reviewing real examples across the products.
 6. **Pet policy:** Decide whether the boolean is sufficient or whether to support values such as case-by-case, plus any separate pet-deposit concept.
 7. **Empty-list inheritance:** Define whether an explicitly empty `amenities` or `parking` list clears inherited values or simply contributes no local values.
