@@ -75,7 +75,7 @@ The Hometown sites contain substantially overlapping rental content. The same re
 | Gallery & Lightbox component | Shared standalone Hugo component in `propertysuite-hq/gallery-lightbox`, released as v1.0.0 | Supports responsive grid or carousel presentation, optional Fancybox lightbox, page-bundle resources, captions, and alt text. Current installation docs describe copying partials, shortcode, CSS, and CDN assets into a site; it is not currently documented as a Hugo Module. |
 | `main.jpeg` | Hometown templates look for parent and/or page resource by this conventional filename | Current parent/child behavior differs between Hometown sites |
 | `gallery` | Apartments theme list of gallery image references | Separate from automatic page resources; the shared Gallery & Lightbox component accepts an image list and page resources |
-| `floorplans` | Apartments theme list of `filename`, `caption` (README example also has `alt`) | Apartment-specific presentation/media concept |
+| `floorplans` | Apartments theme list of `units`, `filename`, and `caption` (the example also has `alt`) | Multiple images can reference the same physical units to show different floors/levels |
 | `faq` | Apartments theme list of `question` and `answer` | Optional content block |
 | `unitsCompare` | Apartments theme links to related units using `url` and `title` | Comparison/navigation feature |
 | `aliases` | Hometown legacy URLs | Not media or rental-domain data |
@@ -175,7 +175,7 @@ These fields are useful evidence for capabilities that can be shared across rent
 - `layout.levels`: number of internal levels within a rental.
 - `layout.description`: optional human-readable description of the rental's internal arrangement.
 - `floor`: physical floor/location of the rental within its building, distinct from its internal layout.
-- `floorplans`: reusable floorplan media with filename, caption, and optional alt text.
+- `floorplans`: optional array of floorplan images. Each entry has `filename`, `caption`, and optional `alt`; optional `units` is an array of physical unit identifiers. Multiple entries may reference the same units to show separate floors/levels. When `units` is omitted, the entry applies to the rental page/offering as a whole. The floor/level can be stated in the caption; no separate structured floor/level field is needed initially.
 - `faq`: question-and-answer content that can apply to any rental or building.
 - `unitsCompare`: comparison links to other rental pages. This should become a shared capability, not an Apartments-only feature.
 
@@ -236,6 +236,7 @@ The following decisions have been established through review and should guide th
 7. **Building and rental relationship:** A building and a rental are distinct concepts, but a physical space can be both. A standalone house can be a building and the rental offered to tenants. A building may also contain multiple independently offered rentals. A rental page can represent one rentable space or a grouped offering; a separate rental-offering entity is not needed for the current model. Whole-building offers alongside separately rentable units are not a current requirement and will not be designed into the initial model.
 8. **Availability:** A rental is assumed available unless explicitly marked otherwise. Listings should remain published and discoverable when unavailable, since prospective tenants may be considering future terms. The exact field name and status values remain open.
 9. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
+10. **Floorplans:** Use an optional `floorplans` array. Each entry represents one image and may include `units` (an optional array of physical unit identifiers), `filename`, `caption`, and `alt`. Multiple entries may reference the same units to show different floors/levels. If `units` is omitted, the floorplan applies to the rental page/offering as a whole. Identify the floor/level in the caption; no separate structured floor/level field is needed initially.
 
 The following concepts remain candidates for further design, rather than settled schema fields:
 
@@ -245,7 +246,7 @@ The following concepts remain candidates for further design, rather than settled
 - Media inheritance and whether parent images should automatically appear in a unit gallery.
 - Gallery integration strategy: whether the standalone Gallery & Lightbox should be consumed as a Hugo Module or included as a vendored/copy-based component, and how themes can customize presentation while reusing its behavior.
 - Whether SEO fields remain entirely presentation metadata and how to normalize `meta.title`, `seoTitle`, and related fields.
-- How to normalize reusable capabilities demonstrated by the Apartments theme: floorplans, FAQs, and comparisons. Kitchen details do not need a separate section initially. The agreed layout/floor distinction is `layout.levels`, `layout.description`, and `floor`. The comparison capability should work across units, buildings, and rentals, not only within one apartment community.
+- How to normalize reusable capabilities demonstrated by the Apartments theme: FAQs and comparisons. Floorplans have an agreed array structure documented above. Kitchen details do not need a separate section initially. The agreed layout/floor distinction is `layout.levels`, `layout.description`, and `floor`. The comparison capability should work across units, buildings, and rentals, not only within one apartment community.
 - Whether `combo` and `layout` represent reusable content concepts or theme presentation details.
 - Legacy alias support and migration strategy.
 
@@ -275,7 +276,7 @@ Only unresolved decisions belong in this section. Resolved decisions are recorde
 5. **Empty-list inheritance:** Define whether an explicitly empty `amenities` or `parking` list clears inherited values or simply contributes no local values.
 6. **Media inheritance:** Decide whether parent/building images automatically appear in child-unit galleries and how shared versus unit-specific media is identified.
 7. **SEO metadata:** Determine whether and how legacy SEO fields are normalized; keep SEO metadata distinct from rental facts.
-8. **Reusable rental-page capabilities:** Define floorplans, FAQs, and a shared comparison-reference field that can connect comparable units, buildings, and rentals. The Apartments theme's `unitsCompare` is an existing example, not a reason to restrict the feature to apartments. Layout and floor semantics have been agreed: `layout.levels`, `layout.description`, and `floor`.
+8. **Reusable rental-page capabilities:** Define FAQs and a shared comparison-reference field that can connect comparable units, buildings, and rentals. The Apartments theme's `unitsCompare` is an existing example, not a reason to restrict the feature to apartments. Floorplans have an agreed `floorplans` array structure with optional unit associations and multiple images per set of units. Layout and floor semantics have been agreed: `layout.levels`, `layout.description`, and `floor`.
 9. **Legacy compatibility:** Define field aliases and migration strategy after the canonical model is agreed.
 
 ## 10. Follow-up work
