@@ -15,7 +15,7 @@ This document describes observed implementation behavior. It does not declare th
 | Real Estate JSON-LD | Shared structured-data component | README and unit/property partials |
 | Gallery & Lightbox | Shared Hugo gallery component | Tool page, repository README, v1.0.0 release, and current gallery implementations in reference implementation and Apartments/Apartment Reference Site |
 
-The reference implementation sites contain substantially overlapping rental content. The same representative property examples were found in both sites. The student site additionally has page-level `meta.title` and `meta.description` on some content.
+The reference implementation sites contain substantially overlapping rental content. The same representative rental examples were found in both sites. The student site additionally has page-level `meta.title` and `meta.description` on some content.
 
 ## 1. Current rental-content fields
 
@@ -26,7 +26,7 @@ The reference implementation sites contain substantially overlapping rental cont
 | `title` | Human-readable rental, building, or unit title | Core Hugo page metadata; retain concept |
 | `date` | Present in many reference implementation content files | Hugo content metadata; not a rental-domain attribute |
 | `draft` | Present on some reference implementation pages | Hugo publishing control |
-| `aliases` | Legacy URL paths | Hugo redirect support; site migration concern, not property schema |
+| `aliases` | Legacy URL paths | Hugo redirect support; site migration concern, not rental schema |
 | `meta.title` | Student site SEO title | Site/theme SEO convention; differs from Apartments theme's documented `seoTitle` |
 | `meta.description` | Student site SEO description | Same distinction as above |
 | `summary` | Apartments theme lead/card/JSON-LD summary; JSON-LD component reads it | Not consistently used in reference implementation examples |
@@ -49,7 +49,7 @@ The reference implementation sites contain substantially overlapping rental cont
 
 **Important mismatch:** reference implementation's `basics.baths` can be a decimal total, whereas the Apartments theme and standalone JSON-LD component model full and partial bathrooms separately. The canonical representation needs to be explicit about whether it stores a total, components, or both (with one derived).
 
-### Features and property details
+### Features and rental details
 
 | Field | Observed use | Notes |
 |---|---|---|
@@ -78,7 +78,7 @@ The reference implementation sites contain substantially overlapping rental cont
 | `floorplans` | Apartments theme list of `filename`, `caption` (README example also has `alt`) | Apartment-specific presentation/media concept |
 | `faq` | Apartments theme list of `question` and `answer` | Optional content block |
 | `unitsCompare` | Apartments theme links to related units using `url` and `title` | Comparison/navigation feature |
-| `aliases` | reference implementation legacy URLs | Not media or property domain data |
+| `aliases` | reference implementation legacy URLs | Not media or rental-domain data |
 
 ## 2. Content relationships and observed structures
 
@@ -201,7 +201,7 @@ The reference implementation `config/_default/params.yaml` files contain site/bu
 - site-level `deposit` default
 - theme/search settings such as `lunrSearch`, `hideAuthor`, `featureImage`, `mainSections`
 
-The standalone JSON-LD component expects site-level `contact.phone` and `contact.address.street/city/state/zip/country`, plus `propertyType`. This differs from the reference implementation config shape. These are business/site configuration concerns, not per-rental content fields. The schema should define rental content separately from site/business identity and JSON-LD configuration.
+The standalone JSON-LD component expects site-level `contact.phone` and `contact.address.street/city/state/zip/country`, plus a `propertyType` setting. This differs from the reference implementation config shape. These are business/site configuration concerns, not per-rental content fields. The schema should define rental content separately from site/business identity and JSON-LD configuration.
 
 ## 7. JSON-LD field mapping observations
 
@@ -219,7 +219,7 @@ The Apartments theme has its own local JSON-LD partials with similar flat fields
 
 The reference implementation Student local JSON-LD partial instead reads nested `basics.beds`, `basics.baths`, `info.occupancy`, `info.pets`, `info.deposit`, and combines parent/child tags and amenities. It also derives Apartment vs House from the top-level content section and emits a parent ApartmentComplex relationship for child listings.
 
-This reinforces the need to agree on the canonical content vocabulary and entity relationships before changing JSON-LD. The JSON-LD mapping should be a separate specification: canonical rental fields map to Schema.org types/rentals, but the content schema should not simply copy Schema.org naming.
+This reinforces the need to agree on the canonical content vocabulary and entity relationships before changing JSON-LD. The JSON-LD mapping should be a separate specification: canonical rental fields map to Schema.org types and fields, but the content schema should not simply copy Schema.org naming.
 
 ## 8. Agreed model direction and remaining design work
 
@@ -230,7 +230,7 @@ The following decisions have been established through review and should guide th
 3. **Features and search terms:** Keep amenities and parking as separate structured fields. Explicit `tags` are additional descriptive/search terms, not a place to duplicate amenities or parking. Themes/search tools can derive effective search terms from explicit tags plus amenities and parking (and selected structured facts). Tags do not need to be displayed as badges.
 4. **Pricing:** Pricing is optional. If an amount is supplied, its period (for example, monthly or semester) and basis (for example, per person or per unit) must also be identified. Period and basis are separate concepts. The model must not require owners to publish rates or assume one pricing arrangement. Exact field names and allowed values remain to be designed against actual use cases.
 5. **Grouped units:** A page may intentionally represent multiple equivalent physical units, including a group by unit-number range or by unit type (for example, all 1-bedroom apartments). Apartment Reference Site already uses `units` as an array of actual physical unit numbers for a grouped offering; the values may be non-consecutive. Separate physical-unit pages are appropriate when differences matter to prospective tenants, but are not mandatory for equivalent units.
-6. **Parent and child pages:** A parent building page can group child rental units and hold shared information. The parent is not automatically a rentable offering; offering the whole property must be represented explicitly if that capability is later needed.
+6. **Parent and child pages:** A parent building page can group child rental units and hold shared information. The parent is not automatically a rentable offering; offering the whole building must be represented explicitly if that capability is later needed.
 7. **Hugo presentation:** Hugo list and single are layout/presentation concepts, not schema entity types. A parent/group page may use a list layout to present child units; an individual rental unit may use a single layout. A standalone rental can use a single layout without a parent. A grouped offering may have its own presentation, but the schema should not encode Hugo layout names as domain fields.
 
 The following concepts remain candidates for further design, rather than settled schema fields:
@@ -250,7 +250,7 @@ The following concepts remain candidates for further design, rather than settled
 
 The following concepts appear across the current implementations and should be evaluated for the shared model:
 
-1. **Building** — the physical building or property that may contain one or more rentable spaces.
+1. **Building** — the physical building that may contain one or more rentable spaces.
 2. **Rental unit / space** — an independently identifiable portion that can be offered separately.
 3. **Listing / rental offering** — the public-facing listing; may represent one unit or a group of equivalent units.
 4. **Shared features** — amenities, parking, images, and descriptive information associated with the parent building.
@@ -265,7 +265,7 @@ A critical unresolved question is whether the physical building and the public r
 
 Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
-1. **Entity model and whole-property availability:** How explicitly should the content model distinguish a physical building, a rentable space, and a public rental offering? A parent building is not automatically rentable; a whole-building offer would need to be explicit.
+1. **Entity model and whole-building availability:** How explicitly should the content model distinguish a physical building, a rentable space, and a public rental offering? A parent building is not automatically rentable; a whole-building offer would need to be explicit.
 2. **Grouped-offering metadata:** The `units` array of physical unit identifiers is an observed Apartment Reference Site field and is included in the grouped-unit example. Decide whether any additional metadata, such as a unit-type label or availability count, is useful across sites; do not reduce `units` to a count or assume unit numbers form a continuous range.
 3. **Bedrooms naming:** The draft uses `basics.bedrooms`. Confirm this canonical name against the complete content inventory and migration needs.
 4. **Feature migration:** Determine how the Apartments theme's `features` maps to canonical `amenities`, and whether any existing values need another category.
