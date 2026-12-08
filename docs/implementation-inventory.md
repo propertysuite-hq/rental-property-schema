@@ -17,6 +17,16 @@ This document describes observed implementation behavior. It does not declare th
 
 The Hometown sites contain substantially overlapping rental content. The same representative rental examples were found in both sites. The student site additionally has page-level `meta.title` and `meta.description` on some content.
 
+### Development lineage
+
+The implementations are successive generations in one development history, not unrelated examples:
+
+1. Hometown Rentals was developed first.
+2. Hometown Student Rentals followed, adapting and extending the Hometown Rentals implementation for student rentals.
+3. Roberts Apartments followed; its development led to the reusable commercial Apartments theme.
+
+Differences between these implementations may represent intentional improvements or legacy conventions. Review useful capabilities across all generations rather than treating the newest implementation as automatically canonical. Roberts is particularly useful for understanding the transition from a one-off site to reusable theme architecture.
+
 ## 1. Current rental-content fields
 
 ### Common page metadata and editorial fields
@@ -27,8 +37,8 @@ The Hometown sites contain substantially overlapping rental content. The same re
 | `date` | Present in many Hometown content files | Hugo content metadata; not a rental-domain attribute |
 | `draft` | Present on some Hometown pages | Hugo publishing control |
 | `aliases` | Legacy URL paths | Hugo redirect support; site migration concern, not rental schema |
-| `meta.title` | Student site SEO title | Site/theme SEO convention; differs from Apartments theme's documented `seoTitle` |
-| `meta.description` | Student site SEO description | Same distinction as above |
+| `meta.title` | Student site SEO title | Legacy SEO override; canonical direction is `seo.title` |
+| `meta.description` | Student site SEO description | Legacy SEO override; canonical direction is `seo.description` |
 | `summary` | Apartments theme lead/card/JSON-LD summary; JSON-LD component reads it | Not consistently used in Hometown examples |
 | `description` | Apartments theme supports a description fallback for metadata/body | Distinct from `summary` in implementation |
 | `subtitle` | Apartments theme visible subtitle | Presentation field |
@@ -44,7 +54,7 @@ The Hometown sites contain substantially overlapping rental content. The same re
 | `basics.half-bath` | `baths.partial` | Hometown legacy spelling; not consistently used |
 | `info.occupancy` | `occupancy` | Maximum/permit occupancy in examples |
 | — | `kitchens` | Apartments theme quick-facts field |
-| — | `level` | Apartments theme quick-facts label rendered as “Layout”; its meaning is being separated into internal rental layout and physical floor/location |
+| — | `level` | Apartments theme quick-facts label rendered as “Layout” | Legacy ambiguous field; canonical concepts are `layout.levels`, `layout.description`, and `floor` |
 | — | `type` | Apartments archetype sets this to `apartments`; JSON-LD component also uses `type` as schema.org @type override. These are different concepts and should not be conflated. |
 
 **Canonical direction:** Use `basics.bedrooms` for bedroom count and `basics.baths.full` / `basics.baths.partial` for separate bathroom counts. This aligns the nested `basics` structure while preserving the established distinction between full and partial bathrooms. Do not store a decimal bathroom total as canonical data; derive a total when needed. Legacy `basics.beds` and decimal `basics.baths` values will need migration/compatibility handling.
@@ -53,17 +63,17 @@ The Hometown sites contain substantially overlapping rental content. The same re
 
 | Field | Observed use | Notes |
 |---|---|---|
-| `amenities` | Hometown list of features/conveniences; parent and child lists are unioned for display | Structured list currently used for display |
+| `amenities` | Hometown list of characteristics/conveniences; parent and child lists are unioned for display | Canonical structured list for amenities |
 | `parking` | Hometown list of parking arrangements; parent and child lists are unioned for display | Separate from amenities in current templates |
-| `features` | Apartments theme list displayed in a Features section | Similar concept to amenities, but not necessarily identical in intended use |
+| `features` | Apartments theme list displayed in a Features section | Canonical tenant-friendly descriptive statements, distinct from structured amenities |
 | `tags` | Additional descriptive terms; sometimes overlaps amenities/parking | Used by Hometown related-content logic and search; also JSON-LD keywords |
-| `info.deposit` | Hometown deposit; can fall back to parent/site default in the detail partial | Monetary value in examples; site-level defaults also exist |
-| `deposit` | Apartments theme deposit | Pricing-related field |
-| `info.pets` | Hometown boolean | False/true semantics need care; current template's `default` fallback can make explicit false difficult to use as an override |
+| `info.deposit` | Hometown legacy deposit | Migrates to the canonical top-level `deposit` object |
+| `deposit` | Apartments theme deposit | Legacy representation; migrate to the canonical deposit object |
+| `info.pets` | Hometown boolean | Canonical direction is optional top-level `pets`; explicit false must override inherited true |
 | `occupancy` / `info.occupancy` | Maximum occupancy | Different nesting between implementations |
-| `semesterRate` / `semester_rate` | Apartments theme pricing partial | Student-oriented pricing field; partial accepts multiple key spellings |
-| `rate_period` / `ratePeriod` | Apartments theme pricing period, defaulting to semester | Potentially generalizable as a period enum, but current theme is semester-focused |
-| `currency` | Apartments theme pricing partial | Optional; defaults to USD |
+| `semesterRate` / `semester_rate` | Apartments theme pricing partial | Legacy rate fields; migrate to `rates` entries |
+| `rate_period` / `ratePeriod` | Apartments theme pricing period, defaulting to semester | Legacy period field; migrate to each `rates` entry's `period` |
+| `currency` | Apartments theme pricing partial | Site-level currency default is preferred; no per-rate currency required initially |
 | `combo` | Apartments archetype | Present in archetype; actual usage not yet established |
 | `layout` | Apartments archetype | Present in archetype; actual usage not yet established |
 
@@ -76,8 +86,8 @@ The Hometown sites contain substantially overlapping rental content. The same re
 | `main.jpeg` | Hometown templates look for parent and/or page resource by this conventional filename | Current parent/child behavior differs between Hometown sites |
 | `gallery` | Apartments theme list of gallery image references | Separate from automatic page resources; the shared Gallery & Lightbox component accepts an image list and page resources |
 | `floorplans` | Apartments theme list of `units`, `filename`, and `caption` (the example also has `alt`) | Multiple images can reference the same physical units to show different floors/levels |
-| `faq` | Apartments theme list of `question` and `answer` | Optional content block |
-| `unitsCompare` | Apartments theme links to related units using `url` and `title` | Comparison/navigation feature |
+| `faq` | Apartments theme list of `question` and `answer` | Observed but unused; no practical use case established, deferred from initial schema |
+| `unitsCompare` | Apartments theme links to related units using `url` and optional `title` | Shared comparison capability; title falls back to referenced page title |
 | `aliases` | Hometown legacy URLs | Not media or rental-domain data |
 
 ## 2. Content relationships and observed structures
@@ -144,6 +154,7 @@ The current Hometown behavior is implemented in individual templates rather than
 
 - Amenities: parent + child arrays are combined with Hugo's `union`.
 - Parking: parent + child arrays are combined with Hugo's `union`.
+- Features: canonical behavior is additive inheritance alongside amenities and parking.
 - Deposit: child `info.deposit`, else parent `info.deposit`, else site-level `params.deposit`.
 - Pets: child `info.pets` falls back to parent `info.pets` using Hugo's `default`; this can fail to preserve an explicit false override.
 - Occupancy: child `info.occupancy` falls back to child `basics.beds`; parent occupancy is not used in this partial.
@@ -152,7 +163,7 @@ The current Hometown behavior is implemented in individual templates rather than
 
 These are observed implementation details, not recommendations. The agreed direction for the canonical model is site defaults → parent building → individual rental unit. A more specific value overrides an inherited value. Scalar values replace inherited values; list behavior is field-specific and is expected to combine shared and local amenities/parking. Explicit `false` and `0` are meaningful overrides and must never be treated as missing.
 
-The precise treatment of an explicitly empty list (clear inherited values versus inherit) still needs a documented convention before implementation.
+Lists are additive across site → building → rental. An empty list contributes no values and does not clear inherited values; omit empty lists because they add nothing.
 
 ## 4. Existing Apartments theme fields and reusable capabilities
 
@@ -164,7 +175,7 @@ The Apartments theme currently demonstrates several useful rental-page capabilit
 - `features`
 - `gallery`
 - `floorplans` (image filename, caption, optional alt text)
-- `faq`
+- `faq` (observed field; deferred because no practical use case has been established)
 - `kitchens`, `level`
 - `unitsCompare`
 - `type`, `layout`, `combo` (archetype fields; usage needs further verification)
@@ -176,8 +187,8 @@ These fields are useful evidence for capabilities that can be shared across rent
 - `layout.description`: optional human-readable description of the rental's internal arrangement.
 - `floor`: physical floor/location of the rental within its building, distinct from its internal layout.
 - `floorplans`: optional array of floorplan images. Each entry has `filename`, `caption`, and optional `alt`; optional `units` is an array of physical unit identifiers. Multiple entries may reference the same units to show separate floors/levels. When `units` is omitted, the entry applies to the rental page/offering as a whole. The floor/level can be stated in the caption; no separate structured floor/level field is needed initially.
-- `faq`: question-and-answer content that can apply to any rental or building.
-- `unitsCompare`: comparison links to other rental pages. This should become a shared capability, not an Apartments-only feature.
+- `faq`: observed in the Apartments theme, but no practical use case has been established. It is deferred and is not part of the initial shared schema.
+- `unitsCompare`: comparison links to other rental pages. Each entry requires `url`; optional `title` overrides the referenced page title, which is used when no title is supplied. The theme should retrieve selected information from the target page instead of duplicating it. Comparisons can connect rentals within or across buildings and locations.
 
 The existing field names and exact structures still need to be normalized. Student-oriented pricing remains optional and must not be forced into every rental model.
 
@@ -243,10 +254,10 @@ The following concepts remain candidates for further design, rather than settled
 - The exact availability field name and supported status values. The behavior agreed so far is documented above.
 - The canonical pricing structure, including period (such as month or semester) and basis (such as per person or per unit), without requiring any one arrangement.
 - Pet policy beyond the existing boolean representation, including case-by-case policies and pet deposits.
-- Media inheritance and whether parent images should automatically appear in a unit gallery.
+- Whether site-wide media inheritance has a practical use case. Building-level page-bundle images are agreed to appear automatically in child rental galleries, combined with rental-specific images.
 - Gallery integration strategy: whether the standalone Gallery & Lightbox should be consumed as a Hugo Module or included as a vendored/copy-based component, and how themes can customize presentation while reusing its behavior.
-- Whether SEO fields remain entirely presentation metadata and how to normalize `meta.title`, `seoTitle`, and related fields.
-- How to normalize reusable capabilities demonstrated by the Apartments theme: FAQs and comparisons. Floorplans have an agreed array structure documented above. Kitchen details do not need a separate section initially. The agreed layout/floor distinction is `layout.levels`, `layout.description`, and `floor`. The comparison capability should work across units, buildings, and rentals, not only within one apartment community.
+- SEO field normalization is agreed: use `seo.title` and `seo.description` as independent optional overrides; the visible `title` remains the page heading.
+- FAQ content is deferred because no practical use case has been established. Comparison behavior is agreed: retain `unitsCompare`, require `url`, use optional `title` with fallback to the referenced page title, and retrieve selected target-page information rather than duplicating it. Comparisons can span buildings and locations. Floorplans have an agreed array structure. Kitchen details do not need a separate section initially. The agreed layout/floor distinction is `layout.levels`, `layout.description`, and `floor`.
 - Whether `combo` and `layout` represent reusable content concepts or theme presentation details.
 - Legacy alias support and migration strategy.
 
@@ -269,15 +280,15 @@ The agreed direction is that a building and a rental are distinct concepts, whil
 
 Only unresolved decisions belong in this section. Resolved decisions are recorded in [Agreed model direction](#8-agreed-model-direction-and-remaining-design-work) and should not remain as open questions.
 
-1. **Availability representation:** The agreed behavior is to assume availability unless explicitly stated otherwise, while keeping unavailable listings published for future discovery. The exact field name and supported status values remain to be defined.
-2. **Feature migration:** Determine how the Apartments theme's existing `features` and Hometown's `amenities` map to the agreed distinct roles: tenant-facing descriptive `features`, structured `amenities`, and derived/explicit `tags`.
-3. **Pricing structure:** Pricing is optional, but when an amount is present its period and basis must be explicit. Period (such as monthly or semester) and basis (such as per person or per unit) are separate dimensions. Finalize field names and allowed values after reviewing real examples across the products.
-4. **Pet policy:** Decide whether the boolean is sufficient or whether to support values such as case-by-case, plus any separate pet-deposit concept.
-5. **Empty-list inheritance:** Define whether an explicitly empty `amenities` or `parking` list clears inherited values or simply contributes no local values.
-6. **Media inheritance:** Decide whether parent/building images automatically appear in child-unit galleries and how shared versus unit-specific media is identified.
-7. **SEO metadata:** Determine whether and how legacy SEO fields are normalized; keep SEO metadata distinct from rental facts.
-8. **Reusable rental-page capabilities:** Define FAQs and a shared comparison-reference field that can connect comparable units, buildings, and rentals. The Apartments theme's `unitsCompare` is an existing example, not a reason to restrict the feature to apartments. Floorplans have an agreed `floorplans` array structure with optional unit associations and multiple images per set of units. Layout and floor semantics have been agreed: `layout.levels`, `layout.description`, and `floor`.
-9. **Legacy compatibility:** Define field aliases and migration strategy after the canonical model is agreed.
+1. **Availability implementation details:** The canonical optional `availability` object has status `available` or `unavailable`; `available_from` is optional and applies only when status is unavailable. Omitted availability means available. Listings remain published and discoverable when unavailable.
+2. **Feature migration:** Convert existing content to the distinct roles: tenant-facing descriptive `features`, structured `amenities`, separate `parking`, and supplemental/derived `tags`.
+3. **Pricing implementation details:** Use optional `rates` array entries with `amount`, `period`, and `basis`. Use a separate optional `deposit` object with `type`, `amount`, `period`, and `basis`; initial types are `fixed` and `rent_multiple`. Exact allowed period/basis values can be refined against real examples.
+4. **Pet policy:** Keep optional `pets` as a boolean initially. More detailed restrictions can be described in `features` or page content; revisit richer structure only when needed.
+5. **Empty-list inheritance:** Resolved: lists are additive; an empty list contributes no values and does not clear inherited values. Omit empty lists.
+6. **Media inheritance:** Resolved for building images: all building-level page-bundle images are automatically included in child rental galleries, with rental-specific images added. Site-wide media inheritance remains unconfirmed.
+7. **SEO metadata:** Resolved: optional `seo.title` and `seo.description` independently override HTML metadata; `title` remains the visible page heading.
+8. **Reusable rental-page capabilities:** Comparison behavior is resolved using `unitsCompare` entries with required `url` and optional `title`; the referenced page title is the fallback. FAQ content is deferred, not an initial schema requirement. Floorplans and layout/floor semantics are defined above.
+9. **Legacy migration:** The preferred approach is to migrate the Apartments theme in a new version and then update Roberts Apartments to that version, rather than maintain permanent support for competing legacy field names. Exact field-by-field conversion work follows the finalized schema.
 
 ## 10. Follow-up work
 
