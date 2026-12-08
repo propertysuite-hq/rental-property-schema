@@ -17,6 +17,10 @@ The model must support these patterns without requiring customers to reorganize 
 
 A grouped offering is not one oversized physical unit. It is acceptable to use one page when the units share the characteristics prospective tenants need to compare. Create individual pages when meaningful differences in features, floor plan, media, rental terms, availability, or tenant selection make that useful. The schema does not require a page or record for every physical unit.
 
+A building and a rental are distinct concepts, but a physical space may be both. A standalone house, for example, is a building that can itself be offered as a rental. A building may also contain multiple rentals offered independently. The content model should support building-level information and rental-level information without requiring separate pages or records in every case. A rental can represent one rentable space or a grouped offering; a separate “rental offering” entity is not needed for the current model.
+
+**Availability direction:** A rental is treated as available unless it is explicitly marked otherwise. Listings may remain published and discoverable even when they are not currently available, since they can help prospective tenants plan for a future term. The exact availability field representation remains open.
+
 ## 2. Hugo presentation is not schema
 
 Hugo's **list** and **single** are presentation/layout concepts:
@@ -128,9 +132,7 @@ The existing Apartments theme's `unitsCompare` demonstrates the comparison use c
 
 The following areas remain open and should not be inferred from this draft:
 
-- Explicit representation of physical building versus rentable space versus public rental offering.
-- Exact grouped-offering metadata (unit type, range, count, and whether availability counts belong here).
-- Whole-building rental offers for buildings that also contain separately rentable units.
+- Exact availability field name and supported status values.
 - General pricing structure and rate periods.
 - Richer pet policies and pet deposits.
 - Media inheritance and shared-gallery behavior.
