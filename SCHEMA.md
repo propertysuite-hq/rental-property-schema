@@ -1,4 +1,4 @@
-# Rental Property Content Model — Draft
+# Rental Content Model — Draft
 
 **Status:** Provisional proposal for review  
 **Schema maturity:** Pre-release; field names and semantics may change  
@@ -10,8 +10,8 @@ This document defines the first proposed canonical vocabulary based on the revie
 
 The model must support these patterns without requiring customers to reorganize their content:
 
-- **Standalone rental property:** One page describes one rentable house, apartment, duplex, or other space.
-- **Parent property/building:** A page groups related child rental units and stores information shared by those units. The parent is not automatically available for rent as a whole.
+- **Standalone rental:** One page describes one rentable house, apartment, duplex, or other space.
+- **Parent building:** A page groups related child rental units and stores information shared by those units. The parent is not automatically available for rent as a whole.
 - **Individual rental unit:** A page describes one independently identifiable rentable space.
 - **Grouped rental offering:** One page describes multiple equivalent physical units. The grouping may be by a unit-number range (for example, units 3–6) or by unit type (for example, all 1-bedroom apartments, as on Apartment Reference Site).
 
@@ -23,7 +23,7 @@ Hugo's **list** and **single** are presentation/layout concepts:
 
 - A parent/building page commonly uses a list layout to show child rental units.
 - An individual unit commonly uses a single layout.
-- A standalone rental property can use a single layout without a parent.
+- A standalone rental can use a single layout without a parent.
 - A grouped offering may be rendered using whichever layout best presents that site's content.
 
 Do not add schema values such as `list` or `single` to describe the kind of rental entity. Themes decide layouts from content relationships and their own presentation rules.
@@ -37,7 +37,7 @@ The first draft uses a small set of structured fields and preserves the useful s
 | `basics.bedrooms` | non-negative integer | Number of bedrooms represented by this page |
 | `basics.bathrooms.full` | non-negative integer | Number of full bathrooms |
 | `basics.bathrooms.partial` | non-negative integer | Number of partial bathrooms |
-| `amenities` | string array | Features and conveniences associated with the property/unit |
+| `amenities` | string array | Features and conveniences associated with the rental/unit |
 | `parking` | string array | Parking arrangements; kept separate from amenities |
 | `info.deposit` | non-negative number | Deposit amount, when known and published |
 | `info.pets` | boolean | Whether pets are permitted, using the current source model |
@@ -60,7 +60,7 @@ These names are a draft and should be checked against the full frontmatter inven
 Resolve inherited values from least specific to most specific:
 
 1. Site defaults
-2. Parent property/building
+2. Parent building
 3. Individual rental unit
 
 A value explicitly set at a more specific level takes precedence over the inherited value.
@@ -108,25 +108,38 @@ This is illustrative, not yet a finalized schema contract. The allowed period an
 
 ## 7. JSON-LD relationship
 
-This content model is not intended to copy Schema.org property names. The JSON-LD component should map canonical fields to the appropriate Schema.org types and properties. For example, bedroom and full/partial bathroom values can be mapped to structured-data properties without making Schema.org naming the frontmatter vocabulary.
+This content model is not intended to copy Schema.org property names. The JSON-LD component should map canonical fields to the appropriate Schema.org types and rentals. For example, bedroom and full/partial bathroom values can be mapped to structured-data rentals without making Schema.org naming the frontmatter vocabulary.
 
-Site/business identity (company name, contact details, postal address, and business-level property type) remains site configuration, separate from an individual rental page.
+Site/business identity (company name, contact details, postal address, and business-level Schema.org type) remains site configuration, separate from an individual rental page.
 
-## 8. Not defined yet
+## 8. Shared rental-page capabilities
+
+These capabilities should be available to rental themes generally, rather than being reserved for the Apartments theme. Their final field names and presentation details still need to be specified:
+
+- **Kitchen details:** number of kitchens or kitchen configuration, where useful.
+- **Level / floor:** floor number, building level, or a descriptive layout/location value.
+- **Floorplans:** associated floorplan images or documents, including captions and accessible text.
+- **FAQs:** reusable question-and-answer content for a rental or building.
+- **Comparisons:** references to other rental pages that should be presented as comparable alternatives. A theme can resolve those references and display selected information from each target page, rather than requiring authors to duplicate that information.
+
+The existing Apartments theme's `unitsCompare` demonstrates the comparison use case. The shared model should support comparisons across units in the same building and across rentals in different buildings or locations. Comparisons can support internal navigation and help visitors discover relevant alternatives.
+
+## 9. Not defined yet
 
 The following areas remain open and should not be inferred from this draft:
 
-- Explicit representation of physical property/building versus rentable space versus public rental offering.
+- Explicit representation of physical building versus rentable space versus public rental offering.
 - Exact grouped-offering metadata (unit type, range, count, and whether availability counts belong here).
 - Whole-property rental offers for buildings that also contain separately rentable units.
 - General pricing structure and rate periods.
 - Richer pet policies and pet deposits.
 - Media inheritance and shared-gallery behavior.
 - SEO metadata conventions.
-- Apartments-specific content such as kitchens, level, floorplans, FAQ, and unit comparisons.
+- Reusable rental-page content such as kitchen details, floor/location information, floorplans, FAQs, and comparisons to other rentals.
+- Exact field names and reference format for shared comparisons and the other reusable capabilities above.
 - Legacy field aliases and migration strategy.
 
-## 9. Hugo content examples
+## 10. Hugo content examples
 
 The [examples directory](examples/) uses a Hugo-like content tree to make page relationships explicit:
 
@@ -142,7 +155,7 @@ examples/
     └── index.md
 ```
 
-- `standalone-property/index.md` is a standalone rental property.
+- `standalone-property/index.md` is a standalone rental.
 - `multi-unit-building/_index.md` is the parent branch bundle; `unit-a.md` and `unit-b.md` are child rental-unit pages.
 - `grouped-unit-type/index.md` represents multiple equivalent apartments grouped by type.
 
