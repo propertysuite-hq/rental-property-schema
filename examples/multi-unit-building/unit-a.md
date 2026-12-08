@@ -3,7 +3,7 @@ title: "Unit A"
 # Illustrates a child unit overriding inherited parent/site values.
 basics:
   bedrooms: 2
-  bathrooms:
+  baths:
     full: 1
     partial: 0
 info:
