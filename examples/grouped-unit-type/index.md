@@ -14,7 +14,7 @@ units:
   - 13
 basics:
   bedrooms: 1
-  bathrooms:
+  baths:
     full: 1
     partial: 0
 amenities:
