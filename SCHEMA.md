@@ -2,7 +2,7 @@
 
 **Status:** Provisional proposal for review  
 **Schema maturity:** Pre-release; field names and semantics may change  
-**Scope:** Rental-property page front matter shared by PropertySuiteHQ themes and tools
+**Scope:** Rental page front matter shared by PropertySuiteHQ themes and tools
 
 This document defines the first proposed canonical vocabulary based on the reviewed Hometown Rentals, Hometown Student Rentals, Apartments theme, and Roberts Apartments use cases. It is Hugo-independent in meaning, even though the initial implementation is intended for Hugo content front matter.
 
@@ -92,7 +92,7 @@ Keep these concepts separate:
 - **Period:** how long the price covers or how often it recurs, such as `month` or `semester`.
 - **Basis:** what the amount applies to, such as `per_person` or `per_unit`.
 
-For example, a monthly per-person rate and a semester per-unit rate are different arrangements. Do not assume every property publishes pricing, or that all prices are monthly, semester-based, or per person.
+For example, a monthly per-person rate and a semester per-unit rate are different arrangements. Do not assume every rental publishes pricing, or that all prices are monthly, semester-based, or per person.
 
 A candidate structure is:
 
@@ -108,7 +108,7 @@ This is illustrative, not yet a finalized schema contract. The allowed period an
 
 ## 7. JSON-LD relationship
 
-This content model is not intended to copy Schema.org property names. The JSON-LD component should map canonical fields to the appropriate Schema.org types and rentals. For example, bedroom and full/partial bathroom values can be mapped to structured-data rentals without making Schema.org naming the frontmatter vocabulary.
+This content model is not intended to copy Schema.org field names. The JSON-LD component should map canonical fields to the appropriate Schema.org types and fields. For example, bedroom and full/partial bathroom values can be mapped to structured-data fields without making Schema.org naming the frontmatter vocabulary.
 
 Site/business identity (company name, contact details, postal address, and business-level Schema.org type) remains site configuration, separate from an individual rental page.
 
@@ -130,7 +130,7 @@ The following areas remain open and should not be inferred from this draft:
 
 - Explicit representation of physical building versus rentable space versus public rental offering.
 - Exact grouped-offering metadata (unit type, range, count, and whether availability counts belong here).
-- Whole-property rental offers for buildings that also contain separately rentable units.
+- Whole-building rental offers for buildings that also contain separately rentable units.
 - General pricing structure and rate periods.
 - Richer pet policies and pet deposits.
 - Media inheritance and shared-gallery behavior.
@@ -145,7 +145,7 @@ The [examples directory](examples/) uses a Hugo-like content tree to make page r
 
 ```text
 examples/
-├── standalone-property/
+├── standalone-rental/
 │   └── index.md
 ├── multi-unit-building/
 │   ├── _index.md
