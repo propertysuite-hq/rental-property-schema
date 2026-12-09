@@ -2,32 +2,43 @@
 
 A shared, Hugo-independent content model for PropertySuiteHQ rental-property themes and tools.
 
-This repository is being developed from real implementations in the General Rental Reference, Student Rental Reference, and Apartments theme projects. The initial work is an evidence-based field inventory and a set of design questions; it is not yet a finalized schema or a compatibility promise.
+Rental Property Schema defines a consistent content model for rental properties, buildings, independently rentable units, and grouped rental offerings. It is intended to provide a common foundation for themes and supporting tools without tying the model to Hugo-specific implementation details.
 
 ## Status
 
-The schema is moving from discovery into a **provisional draft**. See [the implementation inventory](docs/implementation-inventory.md) for implementation evidence and [the draft schema](SCHEMA.md) for the agreed direction and initial field definitions.
+**Current version: [v1.0.0](https://github.com/propertysuite-hq/rental-property-schema/releases/tag/v1.0.0)**
 
-The draft is for review, not yet a versioned compatibility contract. No theme or site should migrate until the remaining model decisions and examples are reviewed and agreed.
+Version 1.0.0 establishes the initial canonical rental-property content model and its machine-readable JSON Schema. The project uses semantic versioning; changes to the model and validation contract are managed through pull requests and versioned releases.
+
+- [Canonical schema documentation](SCHEMA.md)
+- [JSON Schema validation file](schema/property-page.schema.json)
+- [Implementation inventory and background](docs/implementation-inventory.md)
+- [Examples](examples/)
 
 ## Goals
 
 - Define a consistent vocabulary for rental properties, buildings, and independently rentable units.
-- Preserve useful existing content and avoid requiring fields customers do not have.
-- Keep site/business configuration separate from property content.
-- Provide a consistent input model for Dwelling, Campus, Apartments, and the Real Estate JSON-LD component.
 - Support standalone properties, parent/building pages, individual units, and grouped offerings for equivalent units.
+- Preserve useful content while avoiding unnecessary required fields.
+- Keep site/business configuration separate from rental-property content.
 - Define inheritance and derived search terms without tying the schema to Hugo's list/single layout terminology.
-- Document migration and compatibility paths before changing existing sites.
+- Provide a consistent input model for PropertySuiteHQ themes and tools, including the Real Estate JSON-LD component.
 
-## Related implementations
+## Related projects
 
 - [Apartments Hugo theme](https://github.com/propertysuite-hq/apartment-theme)
 - [Dwelling theme](https://github.com/propertysuite-hq/dwelling-theme)
 - [Campus theme](https://github.com/propertysuite-hq/campus-theme)
 - [Real Estate JSON-LD](https://github.com/propertysuite-hq/realestate-jsonld)
-- Apartment Reference Site, General Rental Reference and Student Rental Reference are private reference sites used to validate real-world content patterns.
+
+## Validation
+
+The JSON Schema at [`schema/property-page.schema.json`](schema/property-page.schema.json) describes the supported rental-page front matter structure and can be used by editors, scripts, and CI workflows to validate content.
+
+The JSON Schema validates an individual page's front matter. It does not evaluate Hugo page relationships or resolve inherited values across site defaults, buildings, and rental pages. Those behaviors are defined in [SCHEMA.md](SCHEMA.md) and implemented by consuming themes or tools.
 
 ## Development
 
-Work through changes in pull requests. The schema version and machine-readable validation contract will be introduced only after the field model and examples are agreed.
+Changes are developed through pull requests. Please consult [SCHEMA.md](SCHEMA.md) before proposing changes so that the canonical field definitions and inheritance rules remain consistent.
+
+Releases are versioned and documented on the [GitHub Releases page](https://github.com/propertysuite-hq/rental-property-schema/releases).
