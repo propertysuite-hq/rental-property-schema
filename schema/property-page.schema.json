@@ -214,9 +214,9 @@
       "default": false,
       "description": "Optional editorial promotion flag. Not inherited; independent of availability."
     },
-    "layout": {
+    "unitLayout": {
       "type": "object",
-      "description": "Internal arrangement of the rental, distinct from its physical floor in the building.",
+      "description": "Internal arrangement of the rental, distinct from its physical floor in the building. The Hugo-safe field name avoids the reserved front matter key layout.",
       "properties": {
         "levels": {
           "type": "integer",
