@@ -52,8 +52,8 @@ This model uses optional structured fields. Customers should only provide inform
 | `rates` | object array | Optional published rental rates |
 | `availability` | object | Optional availability status and future date |
 | `featured` | boolean | Optional editorial promotion flag; defaults to false and is not inherited |
-| `layout.levels` | positive integer | Number of internal levels within the rental |
-| `layout.description` | string | Optional description of the internal arrangement |
+| `unitLayout.levels` | positive integer | Number of internal levels within the rental |
+| `unitLayout.description` | string | Optional description of the internal arrangement |
 | `floor` | string or number | Physical floor/location within the building |
 | `floorplans` | object array | Optional floorplan images and unit associations |
 | `units` | array | Physical unit identifiers represented by a grouped offering |
@@ -72,6 +72,8 @@ Hugo metadata such as `date`, `draft`, and `aliases` remains governed by Hugo an
 - Keep maximum occupancy at `info.occupancy`.
 - A grouped offering may include a `units` array of actual physical identifiers. Values need not be consecutive; do not replace this with a count or inferred range.
 - All fields are optional unless a nested object is supplied, in which case its required members are described below.
+
+The internal arrangement fields use the Hugo-safe parent key `unitLayout`. The shorter name `layout` is reserved by Hugo for selecting a page template and must not be used for rental content front matter.
 
 These are the agreed canonical names and meanings for the initial shared model. Legacy field aliases and migration handling will be addressed separately.
 
@@ -162,7 +164,7 @@ Site/business identity (company name, contact details, postal address, and busin
 
 These capabilities can be useful across rental themes; they are not limited to the Apartments theme.
 
-- **Layout and floor:** `layout.levels` describes the number of internal levels within a rental. `layout.description` optionally describes the arrangement. `floor` identifies the rental's physical floor/location within its building. These are separate concepts.
+- **Layout and floor:** `unitLayout.levels` describes the number of internal levels within a rental. `unitLayout.description` optionally describes the arrangement. `floor` identifies the rental's physical floor/location within its building. These are separate concepts.
 - **Floorplans:** Use an optional `floorplans` array. Each entry represents one image and can include `units` (an optional array of physical unit identifiers), `filename`, `caption`, and optional `alt`. Multiple entries may reference the same units, such as separate ground- and second-floor drawings. If `units` is omitted, the floorplan applies to the rental page/offering as a whole. The floor/level can be identified in the caption; a separate structured floor/level field on each entry is not needed initially.
 - **Comparisons:** The existing `unitsCompare` field is the starting point for a shared comparison capability. Each entry references another rental page by `url`. An optional `title` supplies a display label; if omitted, the theme uses the referenced page's `title`. The theme should retrieve selected information from the referenced page rather than requiring authors to duplicate it. Comparisons can link rentals within the same building or across buildings and locations.
 - **Media inheritance:** Building-level page-bundle images are automatically included in child rental galleries. Rental-specific page-bundle images are added to the inherited building images. This initial behavior does not require authors to duplicate image references in front matter.
