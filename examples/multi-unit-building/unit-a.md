@@ -9,6 +9,9 @@ basics:
 info:
   pets: false
   deposit: 0
+unitLayout:
+  levels: 2
+  description: Two-level apartment with bedrooms upstairs
 amenities:
   - Private balcony
 ---

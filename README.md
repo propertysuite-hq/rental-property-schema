@@ -21,7 +21,7 @@ Version 1.0.0 establishes the initial canonical rental-property content model an
 - Support standalone properties, parent/building pages, individual units, and grouped offerings for equivalent units.
 - Preserve useful content while avoiding unnecessary required fields.
 - Keep site/business configuration separate from rental-property content.
-- Define inheritance and derived search terms without tying the schema to Hugo's list/single layout terminology.
+- Define inheritance and derived search terms without tying the schema to Hugo's list/single presentation terminology or reserved front matter keys.
 - Provide a consistent input model for PropertySuiteHQ themes and tools, including the Real Estate JSON-LD component.
 
 ## Relationship to other standards
